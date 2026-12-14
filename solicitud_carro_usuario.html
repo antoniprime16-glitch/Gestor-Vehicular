@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GSP | Solicitud de Vehículo Usuarios </title>
+    <title>GSP | Solicitud de Vehículo Usuarios</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -36,7 +36,7 @@
         --peligro: #f43f5e;
       }
 
-      * {
+- {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
@@ -1759,9 +1759,212 @@
           dd.style.display = "none";
       });
 
+      /* ---------- VALIDACIÓN DE COHERENCIA DE TEXTO (ANTI-SPAM / ANTI-BASURA) ---------- */
+      function validarTextoCoherente(valor, opciones = {}) {
+        const {
+          minLetras = 3,
+          minLongitud = 3,
+          soloPersona = false,
+          permitirNinguno = false,
+          esCodigo = false,
+          opcional = false,
+        } = opciones;
+
+        const texto = String(valor || "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!texto) {
+          return opcional ? { valido: true } : { valido: false, razon: "El campo no puede estar vacío." };
+        }
+
+        if (
+          permitirNinguno &&
+          /^(ninguno|ninguna|no aplica|n\/a|sin observaciones|sin equipamiento)$/i.test(texto)
+        ) {
+          return { valido: true };
+        }
+
+        // Bloquear solo signos de puntuación, puntos o símbolos (ej. ".", "...", "---", "???")
+        if (/^[\W_]+$/u.test(texto)) {
+          return {
+            valido: false,
+            razon: "No se permiten únicamente signos o puntos.",
+          };
+        }
+
+        if (texto.length < minLongitud) {
+          return {
+            valido: false,
+            razon: `Debe contener al menos ${minLongitud} caracteres válidos.`,
+          };
+        }
+
+        // Bloquear repetición exagerada de un mismo carácter (ej. "aaaa", "....", "1111")
+        if (/(.)\1{3,}/i.test(texto)) {
+          return {
+            valido: false,
+            razon: "Contiene caracteres repetidos sin sentido.",
+          };
+        }
+
+        const letras = texto.match(/[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g) || [];
+        if (letras.length < minLetras) {
+          return {
+            valido: false,
+            razon: `Debe incluir texto descriptivo real (mínimo ${minLetras} letras).`,
+          };
+        }
+
+        // Validación estricta para nombres de personas (coordinador y ocupantes)
+        if (soloPersona) {
+          if (!/^[a-záéíóúüñA-ZÁÉÍÓÚÜÑ\s.'-]+$/.test(texto)) {
+            return {
+              valido: false,
+              razon: "Solo debe contener letras y espacios válidos para un nombre.",
+            };
+          }
+          const palabras = texto.split(" ").filter((p) => p.replace(/\./g, "").length > 0);
+          if (palabras.some((p) => p.replace(/\./g, "").length < 2)) {
+            return {
+              valido: false,
+              razon: "Escriba nombres y apellidos completos, no iniciales o letras sueltas.",
+            };
+          }
+        }
+
+        // Validación fonética / estructural en español para detectar aporreo aleatorio (ej. "asdfgh", "qwrtyp", "zxcvb")
+        if (!esCodigo) {
+          const soloLetras = letras.join("").toLowerCase();
+          const vocales = (soloLetras.match(/[aeiouáéíóúü]/g) || []).length;
+          const ratioVocales = vocales / soloLetras.length;
+
+          // En español prácticamente toda palabra real tiene al menos ~20% de vocales y nunca 5+ consonantes seguidas
+          if (vocales === 0 || ratioVocales < 0.18) {
+            return {
+              valido: false,
+              razon: "El texto ingresado no parece tener coherencia (faltan vocales o estructura válida).",
+            };
+          }
+
+          if (/[bcdfghjklmnpqrstvwxyzñ]{5,}/i.test(soloLetras)) {
+            return {
+              valido: false,
+              razon: "El texto contiene secuencias de letras aleatorias sin coherencia.",
+            };
+          }
+
+          // Patrones típicos de teclado QWERTY aleatorio
+          if (/(asdf|qwer|zxcv|hjkl|yuio|bnm|fghj)/i.test(soloLetras)) {
+            return {
+              valido: false,
+              razon: "No se permiten combinaciones aleatorias de teclado.",
+            };
+          }
+        }
+
+        return { valido: true };
+      }
+
+      function validarFormularioCoherencia() {
+        const reglasCampos = [
+          {
+            id: "departamento",
+            nombre: "Departamento",
+            opciones: { minLetras: 3, minLongitud: 3 },
+          },
+          {
+            id: "proyecto",
+            nombre: "Proyecto",
+            opciones: { minLetras: 2, minLongitud: 3, esCodigo: true, opcional: true },
+          },
+          {
+            id: "area",
+            nombre: "Área",
+            opciones: { minLetras: 3, minLongitud: 3 },
+          },
+          {
+            id: "central",
+            nombre: "Central",
+            opciones: { minLetras: 3, minLongitud: 3, opcional: true },
+          },
+          {
+            id: "coordinador",
+            nombre: "Coordinador",
+            opciones: { minLetras: 5, minLongitud: 6, soloPersona: true },
+          },
+          {
+            id: "rubro",
+            nombre: "Rubro",
+            opciones: { minLetras: 4, minLongitud: 4 },
+          },
+          {
+            id: "equipamiento",
+            nombre: "Equipamiento a Trasladar",
+            opciones: { minLetras: 4, minLongitud: 4, permitirNinguno: true },
+          },
+          {
+            id: "direccion",
+            nombre: "Dirección de Destino",
+            opciones: { minLetras: 6, minLongitud: 8 },
+          },
+          {
+            id: "actividad",
+            nombre: "Actividad a Realizar",
+            opciones: { minLetras: 6, minLongitud: 8 },
+          },
+          {
+            id: "observaciones",
+            nombre: "Observaciones",
+            opciones: { minLetras: 4, minLongitud: 4, permitirNinguno: true },
+          },
+        ];
+
+        for (const campo of reglasCampos) {
+          const el = $(campo.id);
+          if (!el) continue;
+          const res = validarTextoCoherente(el.value, campo.opciones);
+          if (!res.valido) {
+            alert(`Texto inválido en "${campo.nombre}":\n${res.razon}`);
+            el.focus();
+            return false;
+          }
+        }
+
+        if (!$("sinOcu").checked) {
+          const filasOcu = [...document.querySelectorAll(".fila-ocu")];
+          for (let i = 0; i < filasOcu.length; i++) {
+            const camposOcu = [
+              { el: filasOcu[i].querySelector(".o-n"), etiqueta: `Nombre(s) del ocupante #${i + 1}` },
+              { el: filasOcu[i].querySelector(".o-p"), etiqueta: `Apellido paterno del ocupante #${i + 1}` },
+              { el: filasOcu[i].querySelector(".o-m"), etiqueta: `Apellido materno del ocupante #${i + 1}` },
+            ];
+            for (const c of camposOcu) {
+              const res = validarTextoCoherente(c.el.value, {
+                minLetras: 2,
+                minLongitud: 2,
+                soloPersona: true,
+              });
+              if (!res.valido) {
+                alert(`Texto inválido en "${c.etiqueta}":\n${res.razon}`);
+                c.el.focus();
+                return false;
+              }
+            }
+          }
+        }
+
+        return true;
+      }
+
       /* ---------- ENVÍO ---------- */
       async function procesarSolicitud(e) {
         e.preventDefault();
+
+        if (!validarFormularioCoherencia()) {
+          return;
+        }
+
         const idCond = $("id_conductor").value;
         if (!idCond) {
           alert(
