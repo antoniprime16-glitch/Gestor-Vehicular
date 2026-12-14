@@ -11,15 +11,15 @@ const app = express();
 // Middlewares (límite ampliado a 25mb para soportar PDFs escaneados)
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, '..')));
 
 // Configuración de PostgreSQL
 const pool = new Pool({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'sistema_gestor_vehicular',
-    password: process.env.DB_PASSWORD || 'ant0n10',
-    port: 5432,
+  user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'sistema_gestor_vehicular',
+  password: process.env.DB_PASSWORD || 'ant0n10',
+  port: process.env.DB_PORT || 5432,
 });
 
 // Probar conexión a la Base de Datos y asegurar columnas necesarias al arrancar
