@@ -1,0 +1,2003 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GSP | Solicitud de Vehículo Usuarios </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --gsp-navy: #1e3a8a;
+        --gsp-blue: #2563eb;
+        --gsp-accent: #3b82f6;
+        --gsp-cyan: #06b6d4;
+        --gsp-dark: #0f172a;
+        --panel-blanco: rgba(255, 255, 255, 0.96);
+        --card-blanco: #ffffff;
+        --borde-panel: rgba(255, 255, 255, 0.7);
+        --sombra-elevada:
+          0 25px 50px -12px rgba(0, 0, 0, 0.55),
+          0 0 0 1px rgba(255, 255, 255, 0.25);
+        --text-main: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #475569;
+        --text-subtle: #64748b;
+        --input-bg: #f8fafc;
+        --exito: #10b981;
+        --peligro: #f43f5e;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        background-color: var(--gsp-dark);
+        color: var(--text-main);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        position: relative;
+        background-image:
+          linear-gradient(
+            135deg,
+            rgba(15, 23, 42, 0.84) 0%,
+            rgba(30, 58, 138, 0.76) 100%
+          ),
+          url("https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+      }
+
+      /* Barra superior ejecutiva */
+      header {
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        min-height: 72px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .marca-corporativa {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .logo-gsp {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 3px;
+        object-fit: contain;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      .titulo-encabezado {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .subtitulo-encabezado {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #93c5fd;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .info-usuario-encabezado {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .perfil-usuario {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+      .perfil-usuario i {
+        color: #60a5fa;
+        font-size: 0.9rem;
+      }
+      .boton-cerrar-sesion {
+        background: rgba(244, 63, 94, 0.16);
+        color: #fda4af;
+        border: 1px solid rgba(244, 63, 94, 0.4);
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s ease;
+      }
+      .boton-cerrar-sesion:hover {
+        background: var(--peligro);
+        color: #ffffff;
+        border-color: var(--peligro);
+        box-shadow: 0 4px 14px rgba(244, 63, 94, 0.4);
+      }
+
+      /* Contenedor principal */
+      main {
+        flex: 1;
+        position: relative;
+        z-index: 3;
+        padding: 34px 40px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .diseno-pagina {
+        display: flex;
+        gap: 30px;
+        width: 100%;
+        max-width: 1780px;
+        align-items: flex-start;
+      }
+
+      /* Columna del Formulario (Hoja Blanca Destacada) */
+      .columna-formulario {
+        flex: 1.35;
+        background: var(--panel-blanco);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--borde-panel);
+        border-radius: 16px;
+        box-shadow: var(--sombra-elevada);
+        padding: 32px 36px;
+        position: relative;
+        overflow: hidden;
+        color: var(--text-main);
+      }
+      .columna-formulario::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(
+          90deg,
+          var(--gsp-navy) 0%,
+          var(--gsp-blue) 55%,
+          var(--gsp-cyan) 100%
+        );
+      }
+      .encabezado-formulario {
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .encabezado-formulario h2 {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: var(--gsp-navy);
+        font-size: 1.35rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: -0.02em;
+      }
+      .encabezado-formulario h2 i {
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          var(--gsp-blue) 0%,
+          var(--gsp-navy) 100%
+        );
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(30, 58, 138, 0.28);
+      }
+      .nota-obligatorios {
+        font-size: 0.78rem;
+        color: var(--text-subtle);
+        font-weight: 500;
+      }
+      .nota-obligatorios strong {
+        color: var(--gsp-blue);
+      }
+
+      /* Tarjetas de Sección Blancas */
+      .tarjeta-seccion {
+        background: var(--card-blanco);
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid var(--gsp-blue);
+        border-radius: 12px;
+        padding: 22px 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+        transition:
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+        position: relative;
+        overflow: visible;
+      }
+      .tarjeta-seccion:hover {
+        border-color: #cbd5e1;
+        border-left-color: var(--gsp-navy);
+        box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.1);
+        z-index: 10;
+      }
+      .titulo-seccion {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: var(--gsp-navy);
+        font-size: 0.88rem;
+        font-weight: 800;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .titulo-seccion i {
+        color: var(--gsp-blue);
+        font-size: 0.95rem;
+      }
+
+      .cuadricula-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 20px;
+      }
+      .cuadricula-completa {
+        grid-column: 1/-1;
+      }
+      .grupo-formulario {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: relative;
+      }
+      .grupo-formulario label {
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        letter-spacing: 0.01em;
+      }
+      .etiqueta-opcional {
+        color: var(--text-subtle);
+        font-size: 0.74rem;
+        font-weight: 400;
+      }
+
+      /* Inputs nítidos sobre la hoja blanca */
+      .grupo-formulario input,
+      .grupo-formulario select,
+      .grupo-formulario textarea {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--input-bg);
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.88rem;
+        color: var(--text-main);
+        font-weight: 500;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+      .grupo-formulario input[readonly] {
+        background: #eff6ff;
+        color: var(--gsp-navy);
+        cursor: not-allowed;
+        border-color: #bfdbfe;
+        font-weight: 700;
+      }
+      .grupo-formulario input::placeholder,
+      .grupo-formulario textarea::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+      .grupo-formulario input:focus:not([readonly]),
+      .grupo-formulario select:focus,
+      .grupo-formulario textarea:focus {
+        border-color: var(--gsp-blue);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      }
+
+      /* Autocompletado de conductores */
+      .dropdown-conductores {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        max-height: 210px;
+        overflow-y: auto;
+        z-index: 1000;
+        box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.2);
+        margin-top: 4px;
+        display: none;
+      }
+      .opcion-conductor {
+        padding: 10px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.86rem;
+        color: var(--text-main);
+        font-weight: 500;
+        transition: background 0.15s;
+      }
+      .opcion-conductor:last-child {
+        border-bottom: none;
+      }
+      .opcion-conductor:hover {
+        background: #eff6ff;
+        color: var(--gsp-navy);
+        font-weight: 600;
+      }
+
+      /* Avisos de vigencia de licencia */
+      .aviso-licencia {
+        margin-top: 6px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        line-height: 1.4;
+      }
+      .aviso-licencia.vencida {
+        display: flex;
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+      }
+      .aviso-licencia.proxima {
+        display: flex;
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+      }
+      .aviso-licencia.vigente {
+        display: flex;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+      }
+
+      /* Resumen dinámico de duración */
+      .resumen-duracion-viaje {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: var(--gsp-navy);
+        padding: 9px 13px;
+        border-radius: 8px;
+        font-size: 0.81rem;
+        font-weight: 600;
+      }
+      .resumen-duracion-viaje.activo {
+        display: flex;
+      }
+      .resumen-duracion-viaje.error {
+        display: flex;
+        background: #fff1f2;
+        border-color: #fecdd3;
+        color: #be123c;
+      }
+
+      /* Ocupantes */
+      .caja-ocupantes {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 16px;
+        background: #f8fafc;
+      }
+      .chk-solo {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 12px;
+        cursor: pointer;
+        font-size: 0.84rem;
+      }
+      .grupo-formulario .chk-solo input {
+        width: 17px;
+        height: 17px;
+        padding: 0;
+        accent-color: var(--gsp-blue);
+        cursor: pointer;
+      }
+      .fila-ocu {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 10px;
+        margin-bottom: 10px;
+        align-items: center;
+      }
+      .btn-quitar {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #fecdd3;
+        border-radius: 8px;
+        background: #fff1f2;
+        color: #e11d48;
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-quitar:hover {
+        background: var(--peligro);
+        color: #ffffff;
+        border-color: var(--peligro);
+      }
+      .btn-agregar {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid var(--gsp-blue);
+        background: #eff6ff;
+        color: var(--gsp-navy);
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+      }
+      .btn-agregar:hover:not(:disabled) {
+        background: var(--gsp-blue);
+        color: #ffffff;
+        border-color: var(--gsp-blue);
+      }
+      .btn-agregar:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .nota-ocu {
+        font-size: 0.75rem;
+        color: var(--text-subtle);
+        margin-top: 8px;
+        font-weight: 500;
+      }
+
+      /* Botón Principal */
+      .boton-enviar {
+        width: 100%;
+        background: linear-gradient(
+          135deg,
+          var(--gsp-blue) 0%,
+          var(--gsp-navy) 100%
+        );
+        color: #ffffff;
+        border: none;
+        padding: 16px 24px;
+        border-radius: 16px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.25s ease;
+        box-shadow: 0 6px 18px rgba(30, 58, 138, 0.35);
+        margin-top: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .boton-enviar:hover:not(:disabled) {
+        background: linear-gradient(
+          135deg,
+          var(--gsp-accent) 0%,
+          var(--gsp-blue) 100%
+        );
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+        transform: translateY(-1px);
+      }
+      .boton-enviar:disabled {
+        background: #94a3b8;
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none;
+        opacity: 0.7;
+      }
+
+      /* Columna Derecha (Recuadros Blancos Destacados) */
+      .columna-informacion {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .tarjeta-consulta,
+      .tarjeta-informacion {
+        background: var(--panel-blanco);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--borde-panel);
+        border-radius: 16px;
+        padding: 15px 28px;
+        box-shadow: var(--sombra-elevada);
+        position: relative;
+        overflow: hidden;
+        color: var(--text-main);
+      }
+      .tarjeta-consulta {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .tarjeta-consulta::before,
+      .tarjeta-informacion::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(
+          90deg,
+          var(--gsp-navy) 0%,
+          var(--gsp-blue) 55%,
+          var(--gsp-cyan) 100%
+        );
+      }
+      .tarjeta-consulta-encabezado {
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .tarjeta-consulta-encabezado h3,
+      .tarjeta-informacion h3 {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: var(--gsp-navy);
+        font-size: 1.05rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -0.01em;
+      }
+      .tarjeta-informacion h3 {
+        margin-bottom: 16px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 14px;
+      }
+      .tarjeta-informacion h3 i,
+      .tarjeta-consulta-encabezado h3 i {
+        color: var(--gsp-blue);
+      }
+
+      .indicador-sync {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+      .punto-sync {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--exito);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      }
+      .punto-sync.error {
+        background: var(--peligro);
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+      }
+
+      .buscador-consulta {
+        position: relative;
+        width: 100%;
+      }
+      .buscador-consulta input {
+        width: 100%;
+        padding: 10px 40px 10px 14px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        font-weight: 500;
+        outline: none;
+        transition: all 0.2s;
+      }
+      .buscador-consulta input::placeholder {
+        color: #64748b;
+      }
+      .buscador-consulta input:focus {
+        border-color: var(--gsp-blue);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      }
+      .buscador-consulta i {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 0.85rem;
+      }
+
+      .tabla-consulta-responsiva {
+        width: 100%;
+        overflow: auto;
+        max-height: 300px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+      }
+      table.tabla-consulta {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.82rem;
+        min-width: 620px;
+      }
+      table.tabla-consulta th {
+        background: var(--gsp-navy);
+        color: #ffffff;
+        padding: 12px 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.71rem;
+        letter-spacing: 0.05em;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      table.tabla-consulta td {
+        padding: 11px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text-secondary);
+        font-weight: 500;
+        vertical-align: middle;
+      }
+      table.tabla-consulta tbody tr:hover {
+        background: #f8fafc;
+      }
+      table.tabla-consulta td strong {
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      .insignia-estado {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.71rem;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .insignia-aprobada {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+      }
+      .insignia-pendiente {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+      }
+      .insignia-en-espera {
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+      }
+      .insignia-rechazada {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+      }
+      .insignia-codigo-folio {
+        background: #eff6ff;
+        color: var(--gsp-navy);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.76rem;
+        border: 1px solid #bfdbfe;
+      }
+      .insignia-espera {
+        background: #f8fafc;
+        color: #64748b;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.74rem;
+        border: 1px solid #e2e8f0;
+        display: inline-block;
+      }
+      .insignia-espera.reservada {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #bae6fd;
+        font-weight: 600;
+      }
+      .nota-cola-usuario {
+        font-size: 0.72rem;
+        color: #0369a1;
+        margin-top: 4px;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+      .btn-ver-motivo {
+        background: #fff1f2;
+        color: #e11d48;
+        border: 1px solid #fecdd3;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        transition: all 0.2s;
+        vertical-align: middle;
+        font-size: 0.75rem;
+      }
+      .btn-ver-motivo:hover {
+        background: var(--peligro);
+        color: #ffffff;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-overlay.activo {
+        display: flex;
+      }
+      .modal-caja {
+        background: #ffffff;
+        border-radius: 14px;
+        max-width: 440px;
+        width: 100%;
+        padding: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+        border-top: 4px solid var(--peligro);
+        animation: aparecerModal 0.18s ease-out;
+      }
+      @keyframes aparecerModal {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .modal-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        color: var(--peligro);
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+      .modal-cerrar {
+        background: none;
+        border: none;
+        font-size: 1.4rem;
+        color: var(--text-subtle);
+        cursor: pointer;
+        line-height: 1;
+      }
+      .modal-cerrar:hover {
+        color: var(--text-main);
+      }
+      .modal-cuerpo {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-radius: 8px;
+        padding: 14px;
+        color: #881337;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        font-weight: 500;
+        margin-bottom: 18px;
+        word-break: break-word;
+      }
+      .modal-btn-ok {
+        width: 100%;
+        padding: 10px;
+        background: linear-gradient(
+          135deg,
+          var(--gsp-blue) 0%,
+          var(--gsp-navy) 100%
+        );
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.86rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .modal-btn-ok:hover {
+        filter: brightness(1.08);
+      }
+
+      /* Tarjeta Normativa (Blanca y Resaltada) */
+      .tarjeta-informacion p {
+        font-size: 0.86rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+        font-weight: 400;
+      }
+      .tarjeta-informacion p strong {
+        color: var(--gsp-navy);
+        font-weight: 700;
+      }
+      .tarjeta-informacion ul {
+        list-style: none;
+        margin-top: 12px;
+      }
+      .tarjeta-informacion ul li {
+        font-size: 0.83rem;
+        color: var(--text-secondary);
+        margin-bottom: 9px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        line-height: 1.55;
+        background: #f8fafc;
+        padding: 11px 14px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .tarjeta-informacion ul li strong {
+        color: var(--text-main);
+        font-weight: 700;
+      }
+      .tarjeta-informacion ul li i {
+        color: var(--exito);
+        margin-top: 3px;
+        font-size: 0.85rem;
+      }
+
+      /* Tarjeta Vehículo */
+      .tarjeta-imagen-auto {
+        background: var(--panel-blanco);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--sombra-elevada);
+        border: 1px solid var(--borde-panel);
+      }
+      .tarjeta-imagen-auto img {
+        width: 100%;
+        height: 415px;
+        object-fit: cover;
+        display: block;
+      }
+      .leyenda-imagen-auto {
+        padding: 14px 18px;
+        background: #ffffff;
+        color: var(--gsp-navy);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        border-top: 1px solid #e2e8f0;
+      }
+      .leyenda-imagen-auto span {
+        color: var(--text-subtle);
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: none;
+      }
+
+      footer {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        padding: 16px 40px;
+        font-size: 0.76rem;
+        color: rgba(226, 232, 240, 0.85);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(12px);
+      }
+
+      @media (max-width: 1300px) {
+        .diseno-pagina {
+          gap: 24px;
+          flex-direction: column;
+        }
+        .columna-formulario,
+        .columna-informacion {
+          width: 100%;
+        }
+      }
+      @media (max-width: 768px) {
+        header {
+          flex-direction: column;
+          gap: 12px;
+          padding: 16px 20px;
+        }
+        main {
+          padding: 20px 15px;
+        }
+        .cuadricula-2,
+        .fila-ocu {
+          grid-template-columns: 1fr;
+        }
+        .btn-quitar {
+          width: 100%;
+          height: 40px;
+        }
+        .columna-formulario {
+          padding: 22px 18px;
+        }
+        .tarjeta-seccion,
+        .tarjeta-consulta,
+        .tarjeta-informacion {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="marca-corporativa">
+        <img
+          src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193"
+          alt="Logo GSP"
+          class="logo-gsp"
+        />
+        <div>
+          <div class="titulo-encabezado">GSP Global Services Providers</div>
+          <div class="subtitulo-encabezado">
+            Sistema Institucional de Control y Asignación Vehicular
+          </div>
+        </div>
+      </div>
+      <div class="info-usuario-encabezado">
+        <div class="perfil-usuario">
+          <i class="fa-solid fa-user-tie"></i
+          ><span id="nombreUsuario">Usuario (Perfil)</span>
+        </div>
+        <a
+          href="login.html"
+          class="boton-cerrar-sesion"
+          onclick="sessionStorage.clear()"
+          ><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a
+        >
+      </div>
+    </header>
+
+    <main>
+      <div class="diseno-pagina">
+        <div class="columna-formulario">
+          <div class="encabezado-formulario">
+            <h2>
+              <i class="fa-solid fa-car-side"></i> Solicitud de Asignación de
+              Vehículo
+            </h2>
+            <span class="nota-obligatorios"
+              >Los campos marcados con <strong>*</strong> son obligatorios</span
+            >
+          </div>
+
+          <form id="formSolicitud" onsubmit="procesarSolicitud(event)">
+            <div class="tarjeta-seccion">
+              <div class="titulo-seccion">
+                <i class="fa-solid fa-building"></i> Datos Administrativos y
+                Proyecto
+              </div>
+              <div class="cuadricula-2">
+                <div class="grupo-formulario">
+                  <label>Solicitante *</label
+                  ><input
+                    type="text"
+                    id="solicitante"
+                    placeholder="Nombre Completo"
+                    readonly
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario">
+                  <label>Departamento *</label
+                  ><input
+                    type="text"
+                    id="departamento"
+                    placeholder="Ej. Sistemas / Operaciones"
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario">
+                  <label>Oficina *</label
+                  ><select id="id_oficina" required>
+                    <option value="">Cargando oficinas...</option>
+                  </select>
+                </div>
+                <div class="grupo-formulario">
+                  <label
+                    >Proyecto
+                    <span class="etiqueta-opcional">(Opcional)</span></label
+                  ><input
+                    type="text"
+                    id="proyecto"
+                    placeholder="Ej. PROY-2026-001"
+                  />
+                </div>
+                <div class="grupo-formulario">
+                  <label>Área *</label
+                  ><input
+                    type="text"
+                    id="area"
+                    placeholder="Ej. Infraestructura"
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario">
+                  <label
+                    >Central
+                    <span class="etiqueta-opcional">(Opcional)</span></label
+                  ><input
+                    type="text"
+                    id="central"
+                    placeholder="Ej. Central México"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta-seccion">
+              <div class="titulo-seccion">
+                <i class="fa-solid fa-id-card-clip"></i> Personal y Tripulación
+              </div>
+              <div class="cuadricula-2">
+                <div class="grupo-formulario">
+                  <label>Coordinador *</label
+                  ><input
+                    type="text"
+                    id="coordinador"
+                    placeholder="Nombre completo del coordinador"
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario">
+                  <label>Conductor Asignado *</label>
+                  <input
+                    type="text"
+                    id="inputBuscarConductor"
+                    placeholder="Buscar por nombre del conductor..."
+                    autocomplete="off"
+                    required
+                  />
+                  <input type="hidden" id="id_conductor" />
+                  <div
+                    id="listaConductoresDropdown"
+                    class="dropdown-conductores"
+                  ></div>
+                  <div id="avisoLicenciaConductor" class="aviso-licencia"></div>
+                </div>
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Rubro *</label
+                  ><input
+                    type="text"
+                    id="rubro"
+                    placeholder="Ej. Mantenimiento preventivo / Supervisión"
+                    required
+                  />
+                </div>
+
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Ocupantes (personal que sale a campo) *</label>
+                  <div class="caja-ocupantes">
+                    <label class="chk-solo"
+                      ><input
+                        type="checkbox"
+                        id="sinOcu"
+                        onchange="alternarSinOcupantes()"
+                      />
+                      Viajo sin acompañantes</label
+                    >
+                    <div id="panelOcu">
+                      <div id="listaOcupantes"></div>
+                      <button
+                        type="button"
+                        class="btn-agregar"
+                        id="btnAgregarOcu"
+                        onclick="agregarOcupante()"
+                      >
+                        <i class="fa-solid fa-user-plus"></i> Agregar ocupante
+                      </button>
+                      <div class="nota-ocu" id="notaOcu"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta-seccion">
+              <div class="titulo-seccion">
+                <i class="fa-solid fa-route"></i> Especificaciones del Traslado
+              </div>
+              <div class="cuadricula-2">
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Tipo de Vehículo *</label>
+                  <select id="vehiculo" required>
+                    <option value="">Seleccione tipo de unidad</option>
+                    <option value="Carro">Carro</option>
+                    <option value="Camioneta">Camioneta</option>
+                  </select>
+                </div>
+                <div class="grupo-formulario">
+                  <label>Fecha y Hora de Salida *</label
+                  ><input type="datetime-local" id="fecha_salida" required />
+                </div>
+                <div class="grupo-formulario">
+                  <label>Fecha y Hora de Llegada *</label
+                  ><input type="datetime-local" id="fecha_llegada" required />
+                </div>
+                <div class="grupo-formulario cuadricula-completa">
+                  <div
+                    id="resumenDuracionViaje"
+                    class="resumen-duracion-viaje"
+                  ></div>
+                </div>
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Equipamiento a Trasladar *</label
+                  ><input
+                    type="text"
+                    id="equipamiento"
+                    placeholder="Ej. Escaleras, herramientas, equipo de medición (o Ninguno)"
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Dirección de Destino *</label
+                  ><input
+                    type="text"
+                    id="direccion"
+                    placeholder="Calle, número, colonia, municipio/estado"
+                    required
+                  />
+                </div>
+                <div class="grupo-formulario cuadricula-completa">
+                  <label>Actividad a Realizar *</label
+                  ><input
+                    type="text"
+                    id="actividad"
+                    placeholder="Descripción breve de la comisión o servicio técnico"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta-seccion">
+              <div class="titulo-seccion">
+                <i class="fa-solid fa-gas-pump"></i> Viáticos y Peajes
+              </div>
+              <div class="grupo-formulario">
+                <label
+                  >Observaciones (Requerimiento de TAG y Combustible) *</label
+                >
+                <textarea
+                  id="observaciones"
+                  rows="2"
+                  placeholder="Indique si requiere tarjeta TAG para casetas o vale de combustible (o escriba Ninguna)"
+                  required
+                ></textarea>
+              </div>
+            </div>
+
+            <button type="submit" id="btnEnviarSolicitud" class="boton-enviar">
+              <span>Registrar Solicitud</span
+              ><i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="columna-informacion">
+          <div class="tarjeta-consulta">
+            <div class="tarjeta-consulta-encabezado">
+              <h3>
+                <i class="fa-solid fa-clock-rotate-left"></i> Historial y
+                Estatus de Solicitudes
+              </h3>
+              <div
+                class="indicador-sync"
+                title="Actualización automática cada 10 segundos"
+              >
+                <span class="punto-sync" id="puntoSync"></span>
+                <span id="textoSync">En vivo · 10s</span>
+              </div>
+            </div>
+            <div class="buscador-consulta">
+              <input
+                type="text"
+                id="inputBusquedaConsulta"
+                onkeyup="filtrarTablaConsulta()"
+                placeholder="Filtrar por folio, solicitante, número o estado..."
+              />
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div class="tabla-consulta-responsiva">
+              <table class="tabla-consulta">
+                <thead>
+                  <tr>
+                    <th>Solicitante</th>
+                    <th>Salida / Llegada</th>
+                    <th>No. Solicitud</th>
+                    <th>Estado</th>
+                    <th>Folio</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyConsultaSolicitudes"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tarjeta-informacion">
+            <h3>
+              <i class="fa-solid fa-shield-halved"></i> Normativa y
+              Responsabilidad Vehicular
+            </h3>
+            <p>
+              Al emitir esta solicitud, tanto el solicitante como el conductor
+              designado asumen la responsabilidad directa sobre el resguardo,
+              integridad y operación adecuada de la unidad asignada por
+              <strong>Global Services Providers (GSP)</strong>.
+            </p>
+            <p><strong>Lineamientos de Operación Corporativa:</strong></p>
+            <ul>
+              <li>
+                <i class="fa-solid fa-circle-check"></i
+                ><span
+                  ><strong>Inspección y Responsiva:</strong> Verificar
+                  condiciones mecánicas y estéticas antes de iniciar ruta y
+                  suscribir la Carta Responsiva Oficial al recibir la
+                  unidad.</span
+                >
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i
+                ><span
+                  ><strong>Reporte de Incidencias:</strong> Notificar de
+                  inmediato cualquier testigo encendido, falla mecánica o
+                  percance vial al Administrador de Flotilla.</span
+                >
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i
+                ><span
+                  ><strong>Conducción Segura:</strong> Respetar estrictamente el
+                  reglamento de tránsito vigente, límites de velocidad y normas
+                  de seguridad vial.</span
+                >
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i
+                ><span
+                  ><strong>Preservación de la Unidad:</strong> Entregar el
+                  vehículo en óptimas condiciones de limpieza y orden al término
+                  de la comisión.</span
+                >
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i
+                ><span
+                  ><strong>Conducta Profesional:</strong> Mantener una actitud
+                  prudente y profesional en todo momento representando la imagen
+                  institucional de GSP.</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="tarjeta-imagen-auto">
+            <img
+              src="https://www.redeweb.com/wp-content/uploads/2023/12/el-futuro-de-la-tecnologia-del-automovil.jpg"
+              alt="Vehículo Corporativo"
+            />
+            <div class="leyenda-imagen-auto">
+              Parque Vehicular Corporativo <span>GSP S.A. de C.V.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VENTANA FLOTANTE MOTIVO DE DENEGACIÓN -->
+      <div
+        id="modalMotivo"
+        class="modal-overlay"
+        onclick="if (event.target === this) cerrarModalMotivo();"
+      >
+        <div class="modal-caja">
+          <div class="modal-cabecera">
+            <span
+              ><i class="fa-solid fa-circle-exclamation"></i> Motivo de
+              Denegación</span
+            >
+            <button
+              type="button"
+              class="modal-cerrar"
+              onclick="cerrarModalMotivo()"
+            >
+              &times;
+            </button>
+          </div>
+          <div id="textoMotivoRechazo" class="modal-cuerpo"></div>
+          <button
+            type="button"
+            class="modal-btn-ok"
+            onclick="cerrarModalMotivo()"
+          >
+            Entendido
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      &copy; 2026 GSP Global Services Providers S.A. de C.V. &middot;
+      Departamento de Control Vehicular y Logística
+    </footer>
+
+    <script>
+      const API_SOLICITUDES = "http://localhost:3000/api/solicitudes";
+      const API_OFICINAS = "http://localhost:3000/api/oficinas";
+      const API_CONDUCTORES = "http://localhost:3000/api/conductores";
+      const MAX_OCUPANTES = 5;
+      const DIAS_ALERTA_PROXIMA = 30;
+      const INTERVALO_ACTUALIZACION_MS = 10000; // 10 segundos
+      const $ = (id) => document.getElementById(id);
+
+      let todosLosConductores = [];
+      let cargandoConsulta = false;
+      let ultimaFirmaSolicitudes = "";
+      let ultimaFirmaOficinas = "";
+
+      function actualizarEstadoSync(ok, texto) {
+        const punto = $("puntoSync");
+        const label = $("textoSync");
+        if (punto) punto.classList.toggle("error", !ok);
+        if (label) label.textContent = texto;
+      }
+
+      async function sincronizarTodo(silencioso = true) {
+        if (document.hidden) return;
+        await Promise.all([
+          cargarTablaConsulta(silencioso),
+          cargarOficinas(silencioso),
+          cargarConductores(silencioso),
+        ]);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        cargarNombreUsuario();
+        sincronizarTodo(false);
+        agregarOcupante();
+
+        $("fecha_salida").addEventListener("change", actualizarResumenFechas);
+        $("fecha_llegada").addEventListener("change", actualizarResumenFechas);
+
+        setInterval(() => {
+          sincronizarTodo(true);
+        }, INTERVALO_ACTUALIZACION_MS);
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) sincronizarTodo(true);
+        });
+      });
+
+      function cargarNombreUsuario() {
+        const u = sessionStorage.getItem("nombreUsuario");
+        if (u) {
+          $("nombreUsuario").textContent = u;
+          $("solicitante").value = u;
+        } else {
+          window.location.href = "login.html";
+        }
+      }
+
+      function abrirModalMotivo(motivo) {
+        $("textoMotivoRechazo").textContent =
+          motivo || "No se especificó un motivo.";
+        $("modalMotivo").classList.add("activo");
+      }
+
+      function cerrarModalMotivo() {
+        $("modalMotivo").classList.remove("activo");
+      }
+
+      /* ---------- CÁLCULO Y VALIDACIÓN DE FECHAS ---------- */
+      function actualizarResumenFechas() {
+        const sal = $("fecha_salida").value;
+        const lle = $("fecha_llegada").value;
+        const box = $("resumenDuracionViaje");
+
+        if (sal) $("fecha_llegada").min = sal;
+
+        if (!sal || !lle) {
+          box.className = "resumen-duracion-viaje";
+          box.innerHTML = "";
+          return;
+        }
+
+        const dSal = new Date(sal);
+        const dLle = new Date(lle);
+        if (isNaN(dSal.getTime()) || isNaN(dLle.getTime())) return;
+
+        if (dLle < dSal) {
+          box.className = "resumen-duracion-viaje error";
+          box.innerHTML =
+            '<i class="fa-solid fa-triangle-exclamation"></i><span>La fecha y hora de llegada no puede ser anterior a la de salida.</span>';
+          return;
+        }
+
+        const fSoloSal = new Date(
+          dSal.getFullYear(),
+          dSal.getMonth(),
+          dSal.getDate(),
+        );
+        const fSoloLle = new Date(
+          dLle.getFullYear(),
+          dLle.getMonth(),
+          dLle.getDate(),
+        );
+        const diffDias = Math.round((fSoloLle - fSoloSal) / 86400000);
+        const diasTotales = diffDias === 0 ? 1 : diffDias;
+
+        box.className = "resumen-duracion-viaje activo";
+        box.innerHTML = `<i class="fa-solid fa-calendar-check"></i><span>Duración estimada del préstamo: <strong>${diasTotales} ${diasTotales === 1 ? "día" : "días"}</strong></span>`;
+      }
+
+      /* ---------- OCUPANTES ---------- */
+      function agregarOcupante() {
+        const lista = $("listaOcupantes");
+        if (lista.children.length >= MAX_OCUPANTES) return;
+        const fila = document.createElement("div");
+        fila.className = "fila-ocu";
+        fila.innerHTML = `<input type="text" class="o-n" placeholder="Nombre(s) *" autocomplete="off" required>
+  <input type="text" class="o-p" placeholder="Apellido paterno *" autocomplete="off" required>
+  <input type="text" class="o-m" placeholder="Apellido materno *" autocomplete="off" required>
+  <button type="button" class="btn-quitar" title="Quitar ocupante">×</button>`;
+        fila.querySelector(".btn-quitar").onclick = () => {
+          if (lista.children.length <= 1) {
+            fila.querySelectorAll("input").forEach((i) => (i.value = ""));
+            return;
+          }
+          fila.remove();
+          actualizarOcupantes();
+        };
+        lista.appendChild(fila);
+        actualizarOcupantes();
+        if (lista.children.length > 1) fila.querySelector(".o-n").focus();
+      }
+      function actualizarOcupantes() {
+        const n = $("listaOcupantes").children.length;
+        $("btnAgregarOcu").disabled = n >= MAX_OCUPANTES;
+        $("notaOcu").textContent =
+          `${n} de ${MAX_OCUPANTES} ocupantes. Nombre y ambos apellidos son obligatorios.`;
+      }
+      function alternarSinOcupantes() {
+        const solo = $("sinOcu").checked;
+        $("panelOcu").style.display = solo ? "none" : "block";
+        $("listaOcupantes").innerHTML = "";
+        if (!solo) agregarOcupante();
+      }
+      function ocupantesTexto() {
+        if ($("sinOcu").checked) return "Ninguno";
+        const limpia = (s) =>
+          s
+            .replace(/[|\r\n]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toUpperCase();
+        return [...document.querySelectorAll(".fila-ocu")]
+          .map((f) =>
+            [
+              limpia(f.querySelector(".o-p").value),
+              limpia(f.querySelector(".o-m").value),
+              limpia(f.querySelector(".o-n").value),
+            ].join("|"),
+          )
+          .join("\n");
+      }
+
+      /* ---------- CATÁLOGOS Y VIGENCIA DE LICENCIA ---------- */
+      async function cargarOficinas(silencioso = false) {
+        const sel = $("id_oficina");
+        try {
+          const res = await fetch(API_OFICINAS, { cache: "no-store" });
+          const oficinas = await res.json();
+          if (!Array.isArray(oficinas)) return;
+          const firma = JSON.stringify(oficinas);
+          if (silencioso && firma === ultimaFirmaOficinas) return;
+          ultimaFirmaOficinas = firma;
+
+          const valorPrevio = sel.value;
+          sel.innerHTML = '<option value="">Seleccione una oficina</option>';
+          oficinas.forEach((o) => {
+            const op = document.createElement("option");
+            op.value = o.id;
+            op.textContent = o.nombre;
+            sel.appendChild(op);
+          });
+          if (valorPrevio) sel.value = valorPrevio;
+        } catch (err) {
+          console.error("Error al cargar oficinas:", err);
+          if (!silencioso)
+            sel.innerHTML = '<option value="">Error al cargar</option>';
+        }
+      }
+
+      async function cargarConductores(silencioso = false) {
+        try {
+          const res = await fetch(API_CONDUCTORES, { cache: "no-store" });
+          const data = await res.json();
+          todosLosConductores = Array.isArray(data)
+            ? data.filter((c) => c.activo !== false)
+            : [];
+
+          const idActual = $("id_conductor").value;
+          if (idActual) {
+            const condActual = todosLosConductores.find(
+              (c) => String(c.id_conductor) === String(idActual),
+            );
+            if (condActual) actualizarUIEstadoLicencia(condActual);
+          }
+        } catch (err) {
+          console.error("Error al cargar conductores:", err);
+          if (!silencioso)
+            $("inputBuscarConductor").placeholder =
+              "Error al cargar conductores";
+        }
+      }
+
+      function evaluarEstadoLicencia(conductor) {
+        if (!conductor) return { estado: "sin_seleccion", mensaje: "" };
+        if (conductor.es_permanente) {
+          return { estado: "vigente", mensaje: "Licencia permanente vigente." };
+        }
+        if (!conductor.fecha_vencimiento) {
+          return {
+            estado: "vencida",
+            mensaje:
+              "Aviso: El conductor no tiene una licencia vigente registrada. No puede realizar la solicitud.",
+          };
+        }
+        const soloFecha = String(conductor.fecha_vencimiento).split("T")[0];
+        const [anio, mes, dia] = soloFecha.split("-").map(Number);
+        const fechaVenc = new Date(anio, mes - 1, dia);
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const diasRestantes = Math.ceil(
+          (fechaVenc.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24),
+        );
+        const fechaFormateada = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}/${anio}`;
+
+        if (diasRestantes < 0) {
+          return {
+            estado: "vencida",
+            mensaje: `Aviso: La licencia de este conductor venció el ${fechaFormateada}. No se permite realizar la solicitud.`,
+          };
+        }
+        if (diasRestantes <= DIAS_ALERTA_PROXIMA) {
+          const textoDias =
+            diasRestantes === 0
+              ? "vence hoy"
+              : diasRestantes === 1
+                ? "vence mañana"
+                : `vence en ${diasRestantes} días`;
+          return {
+            estado: "proxima",
+            mensaje: `Aviso: La licencia de este conductor está próxima a vencer (${textoDias}, el ${fechaFormateada}).`,
+          };
+        }
+        return {
+          estado: "vigente",
+          mensaje: `Licencia vigente hasta el ${fechaFormateada}.`,
+        };
+      }
+
+      function actualizarUIEstadoLicencia(conductor) {
+        const aviso = $("avisoLicenciaConductor");
+        const btn = $("btnEnviarSolicitud");
+        if (!conductor) {
+          aviso.className = "aviso-licencia";
+          aviso.innerHTML = "";
+          btn.disabled = false;
+          return null;
+        }
+        const evaluacion = evaluarEstadoLicencia(conductor);
+        if (evaluacion.estado === "vencida") {
+          aviso.className = "aviso-licencia vencida";
+          aviso.innerHTML = `<i class="fa-solid fa-circle-xmark"></i><span>${evaluacion.mensaje}</span>`;
+          btn.disabled = true;
+        } else if (evaluacion.estado === "proxima") {
+          aviso.className = "aviso-licencia proxima";
+          aviso.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${evaluacion.mensaje}</span>`;
+          btn.disabled = false;
+        } else {
+          aviso.className = "aviso-licencia vigente";
+          aviso.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${evaluacion.mensaje}</span>`;
+          btn.disabled = false;
+        }
+        return evaluacion;
+      }
+
+      $("inputBuscarConductor").addEventListener("input", function () {
+        const texto = this.value.toLowerCase(),
+          dd = $("listaConductoresDropdown"),
+          idIn = $("id_conductor");
+        idIn.value = "";
+        actualizarUIEstadoLicencia(null);
+        if (texto === "") {
+          dd.style.display = "none";
+          return;
+        }
+        const fil = todosLosConductores.filter((c) =>
+          c.nombre_completo.toLowerCase().includes(texto),
+        );
+        if (!fil.length) {
+          dd.innerHTML =
+            '<div style="padding:12px 16px;color:#64748b;font-size:.85rem;text-align:center;">No se encontraron resultados</div>';
+          dd.style.display = "block";
+          return;
+        }
+        dd.innerHTML = "";
+        fil.forEach((c) => {
+          const d = document.createElement("div");
+          d.className = "opcion-conductor";
+          d.textContent = c.nombre_completo;
+          d.onclick = () => {
+            $("inputBuscarConductor").value = c.nombre_completo;
+            idIn.value = c.id_conductor;
+            dd.style.display = "none";
+            const evalLic = actualizarUIEstadoLicencia(c);
+            if (evalLic.estado === "vencida" || evalLic.estado === "proxima") {
+              alert(evalLic.mensaje);
+            }
+          };
+          dd.appendChild(d);
+        });
+        dd.style.display = "block";
+      });
+      document.addEventListener("click", (e) => {
+        const dd = $("listaConductoresDropdown"),
+          inp = $("inputBuscarConductor");
+        if (e.target !== inp && !dd.contains(e.target))
+          dd.style.display = "none";
+      });
+
+      /* ---------- ENVÍO ---------- */
+      async function procesarSolicitud(e) {
+        e.preventDefault();
+        const idCond = $("id_conductor").value;
+        if (!idCond) {
+          alert(
+            "Por favor, busque y seleccione un conductor válido de la lista desplegable.",
+          );
+          return;
+        }
+
+        const conductorSeleccionado = todosLosConductores.find(
+          (c) => String(c.id_conductor) === String(idCond),
+        );
+        const evalLic = actualizarUIEstadoLicencia(conductorSeleccionado);
+
+        if (evalLic && evalLic.estado === "vencida") {
+          alert(
+            "No se puede realizar la solicitud porque la licencia del conductor está vencida.",
+          );
+          return;
+        }
+
+        const salVal = $("fecha_salida").value;
+        const lleVal = $("fecha_llegada").value;
+        if (salVal && lleVal && new Date(lleVal) < new Date(salVal)) {
+          alert(
+            "La fecha y hora de llegada no puede ser anterior a la fecha y hora de salida.",
+          );
+          return;
+        }
+
+        if (evalLic && evalLic.estado === "proxima") {
+          alert(
+            evalLic.mensaje +
+              "\n\nLa solicitud se enviará, pero recuerda renovar la licencia pronto.",
+          );
+        }
+
+        const usuarioLogueado =
+          sessionStorage.getItem("nombreUsuario") ||
+          $("solicitante").value.trim();
+
+        const payload = {
+          solicitante: usuarioLogueado,
+          departamento: $("departamento").value.trim(),
+          id_oficina: parseInt($("id_oficina").value) || 1,
+          proyecto: $("proyecto").value.trim() || "N/A",
+          area: $("area").value.trim(),
+          central: $("central").value.trim() || "N/A",
+          coordinador: $("coordinador").value.trim(),
+          id_conductor: parseInt(idCond),
+          rubro: $("rubro").value.trim(),
+          ocupantes: ocupantesTexto(),
+          vehiculo: $("vehiculo").value.trim(),
+          fecha_salida: salVal,
+          fecha_llegada: lleVal,
+          equipamiento: $("equipamiento").value.trim(),
+          direccion: $("direccion").value.trim(),
+          actividad: $("actividad").value.trim(),
+          observaciones: $("observaciones").value.trim(),
+        };
+
+        try {
+          const r = await fetch(API_SOLICITUDES, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (r.ok) {
+            alert(
+              "¡Solicitud registrada correctamente en la Base de Datos!\n\nEl Administrador notificará la aprobación y asignación del vehículo.",
+            );
+            $("formSolicitud").reset();
+            $("id_conductor").value = "";
+            $("listaConductoresDropdown").style.display = "none";
+            $("resumenDuracionViaje").className = "resumen-duracion-viaje";
+            actualizarUIEstadoLicencia(null);
+            $("panelOcu").style.display = "block";
+            $("listaOcupantes").innerHTML = "";
+            agregarOcupante();
+            cargarNombreUsuario();
+            ultimaFirmaSolicitudes = "";
+            cargarTablaConsulta(true);
+          } else {
+            alert(
+              "Error al guardar la solicitud: " +
+                (data.error || "Error desconocido en el servidor"),
+            );
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error al conectar con el servidor.");
+        }
+      }
+
+      function formatearFechaCorta(f) {
+        if (!f) return "N/A";
+        const partes = String(f).split("T")[0].split("-");
+        return partes.length === 3
+          ? `${partes[2]}/${partes[1]}/${partes[0]}`
+          : f;
+      }
+
+      async function cargarTablaConsulta(isAutoRefresh = false) {
+        if (cargandoConsulta) return;
+        cargandoConsulta = true;
+
+        const tb = $("tbodyConsultaSolicitudes");
+        const contTabla = document.querySelector(".tabla-consulta-responsiva");
+        const scrollTopPrevio = contTabla ? contTabla.scrollTop : 0;
+        const usuarioActual = sessionStorage.getItem("nombreUsuario");
+        if (!usuarioActual) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        if (!isAutoRefresh) {
+          tb.innerHTML =
+            '<tr><td colspan="5" style="text-align:center;color:var(--text-subtle);font-weight:500;">Cargando solicitudes...</td></tr>';
+        }
+        try {
+          const url = `${API_SOLICITUDES}?solicitante=${encodeURIComponent(usuarioActual)}`;
+          const res = await fetch(url, { cache: "no-store" });
+          const sols = await res.json();
+          if (!res.ok || !Array.isArray(sols)) {
+            throw new Error(sols.error || "Respuesta inválida del servidor");
+          }
+
+          const firmaNueva = JSON.stringify(sols);
+          const hora = new Date().toLocaleTimeString("es-MX", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+          actualizarEstadoSync(true, `En vivo · ${hora}`);
+
+          if (isAutoRefresh && firmaNueva === ultimaFirmaSolicitudes) {
+            return;
+          }
+          ultimaFirmaSolicitudes = firmaNueva;
+
+          tb.innerHTML = "";
+          if (!sols.length) {
+            tb.innerHTML =
+              '<tr><td colspan="5" style="text-align:center;color:var(--text-subtle);font-weight:500;">No tienes solicitudes registradas.</td></tr>';
+            return;
+          }
+          sols.forEach((s) => {
+            const fechaSal = formatearFechaCorta(
+              s.fecha_salida || s.fecha_creacion,
+            );
+            const fechaLle = s.fecha_llegada
+              ? formatearFechaCorta(s.fecha_llegada)
+              : "";
+            const rangoFechas = fechaLle
+              ? `${fechaSal}<br><small style="color:var(--text-subtle);">al ${fechaLle}</small>`
+              : fechaSal;
+            const estado = s.estado || "Pendiente";
+            const esAprobada = estado === "Aprobada" || estado === "Finalizada";
+            const esDenegada = estado === "Rechazada" || estado === "Denegada";
+            const esEnEspera = estado === "En espera";
+
+            let cls = "insignia-pendiente";
+            if (esAprobada) cls = "insignia-aprobada";
+            else if (esDenegada) cls = "insignia-rechazada";
+            else if (esEnEspera) cls = "insignia-en-espera";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td><strong>${s.solicitante || "N/A"}</strong></td><td>${rangoFechas}</td><td style="font-family:'JetBrains Mono',monospace;font-size:.78rem;">#${s.id_solicitud || s.id || "N/A"}</td>`;
+
+            const tdEstado = document.createElement("td");
+            const spanEstado = document.createElement("span");
+            spanEstado.className = `insignia-estado ${cls}`;
+            if (esEnEspera) {
+              spanEstado.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${estado}`;
+            } else {
+              spanEstado.textContent = estado;
+            }
+            tdEstado.appendChild(spanEstado);
+
+            if (esEnEspera) {
+              const unidad = s.marca_vehiculo
+                ? `${s.marca_vehiculo} ${s.submarca_vehiculo || ""} (${s.placa_vehiculo_asignado || "S/P"})`.trim()
+                : "Unidad reservada";
+              const nota = document.createElement("div");
+              nota.className = "nota-cola-usuario";
+              nota.textContent = `${unidad} · Se aprobará al liberarse`;
+              tdEstado.appendChild(nota);
+            }
+
+            if (esDenegada) {
+              const btnOjo = document.createElement("button");
+              btnOjo.type = "button";
+              btnOjo.className = "btn-ver-motivo";
+              btnOjo.title = "Ver motivo de denegación";
+              btnOjo.innerHTML = '<i class="fa-solid fa-eye"></i>';
+              btnOjo.onclick = () =>
+                abrirModalMotivo(s.comentario_rechazo || s.observaciones);
+              tdEstado.appendChild(btnOjo);
+            }
+
+            const tdFolio = document.createElement("td");
+            if (esAprobada && s.folio) {
+              tdFolio.innerHTML = `<span class="insignia-codigo-folio">${s.folio}</span>`;
+            } else if (esEnEspera) {
+              tdFolio.innerHTML = `<span class="insignia-espera reservada">En cola</span>`;
+            } else {
+              tdFolio.innerHTML = `<span class="insignia-espera">En espera</span>`;
+            }
+
+            tr.appendChild(tdEstado);
+            tr.appendChild(tdFolio);
+            tb.appendChild(tr);
+          });
+
+          filtrarTablaConsulta();
+          if (contTabla) contTabla.scrollTop = scrollTopPrevio;
+        } catch (err) {
+          console.error(err);
+          actualizarEstadoSync(false, "Sin conexión · Reintentando...");
+          if (!isAutoRefresh) {
+            tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--peligro);font-weight:500;">Error al cargar datos: ${err.message}</td></tr>`;
+          }
+        } finally {
+          cargandoConsulta = false;
+        }
+      }
+      function filtrarTablaConsulta() {
+        const q = $("inputBusquedaConsulta").value.toLowerCase();
+        document
+          .querySelectorAll("#tbodyConsultaSolicitudes tr")
+          .forEach((f) => {
+            f.style.display = f.textContent.toLowerCase().includes(q)
+              ? ""
+              : "none";
+          });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSP - Responsiva de Control e Inspección de Vehiculo</title>
+    <!-- FontAwesome para iconografía -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js para Renderizado 3D de Fondo -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --fondo-oscuro: #f0f4f8;  
+            --primario: #1e3a8a;  
+            --primario-claro: #93c5fd;  
+            --acento: #3b82f6; 
+            --acento-brillante: #2563eb; 
+            --acento-brillo: rgba(59, 130, 246, 0.3); 
+            --texto-principal: #1e293b; 
+            --texto-atenuado: #64748b; 
+            --fondo-vidrio: rgba(255, 255, 255, 0.95); 
+            --borde-vidrio: rgba(147, 197, 253, 0.4); 
+            --tarjeta-borde: #cbd5e1;
+            --entrada-fondo: #f8fafc; 
+            --exito: #10b981; 
+            --peligro: #ef4444; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--fondo-oscuro);
+            color: var(--texto-principal);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            padding: 25px 30px;
+        }
+
+        #lienzo3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .brillo-ambiental {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 10% 15%, rgba(191, 219, 254, 0.6) 0%, transparent 40%),
+                radial-gradient(circle at 90% 85%, rgba(147, 197, 253, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(248, 250, 252, 0.5) 0%, rgba(241, 245, 249, 0.8) 100%);
+        }
+
+        .barra-navegacion-superior {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            margin: 0 0 25px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            padding: 15px 30px;
+            border-radius: 20px;
+            border: 1px solid var(--borde-vidrio);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .encabezado-izquierdo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .gsp-logo-principal {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            padding: 5px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--primario-claro);
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(147, 197, 253, 0.5);
+            flex-shrink: 0;
+        }
+
+        .titulo-encabezado-principal {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primario);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .subtitulo-encabezado-principal {
+            margin-top: 4px;
+            color: var(--texto-atenuado);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .contenedor {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            background: var(--fondo-vidrio);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 22px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--borde-vidrio);
+        }
+
+        .control-pagina-flotante {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--borde-vidrio);
+            border-right: none;
+            border-radius: 14px 0 0 14px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: -4px 4px 15px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s;
+        }
+
+        .control-pagina-flotante:hover {
+            background: #ffffff;
+            box-shadow: -6px 6px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .control-pagina-flotante p {
+            color: var(--texto-atenuado);
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+            transition: all 0.3s;
+        }
+
+        .control-pagina-flotante:hover p {
+            writing-mode: horizontal-tb;
+            transform: none;
+            color: var(--primario);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .boton-flotante {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, var(--acento), var(--acento-brillante));
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .control-pagina-flotante:hover .boton-flotante {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+            gap: 6px;
+        }
+
+        .boton-flotante .texto-boton {
+            display: none;
+        }
+
+        .control-pagina-flotante:hover .boton-flotante .texto-boton {
+            display: inline;
+            text-transform: uppercase;
+        }
+
+        .seccion-pagina {
+            display: none;
+        }
+
+        .seccion-pagina.activo {
+            display: block;
+        }
+
+        .tabla-responsiva {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabla-encabezado {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--tarjeta-borde);
+        }
+
+        .tabla-encabezado td {
+            border: 1px solid var(--tarjeta-borde);
+            padding: 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .encabezado-logo { width: 18%; }
+        .encabezado-titulo { width: 54%; }
+
+        .encabezado-titulo h2 {
+            color: var(--primario);
+            font-size: 1.15rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .encabezado-titulo h3 {
+            margin: 4px 0;
+            color: var(--texto-atenuado);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .encabezado-titulo p {
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .tabla-control-encabezado {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            text-align: left;
+        }
+
+        .tabla-control-encabezado td {
+            border: 1px solid var(--tarjeta-borde);
+            padding: 6px 8px;
+            font-weight: 600;
+        }
+
+        fieldset {
+            border: 1px solid var(--tarjeta-borde);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+            background: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        legend {
+            font-weight: 900;
+            color: var(--primario);
+            padding: 0 12px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cuadricula-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .cuadricula-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .grupo-formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .grupo-formulario label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primario);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .grupo-formulario input,
+        .grupo-formulario select,
+        .grupo-formulario textarea {
+            padding: 10px 14px;
+            background: var(--entrada-fondo);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: var(--texto-principal);
+            outline: none;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .grupo-formulario input:focus,
+        .grupo-formulario select:focus,
+        .grupo-formulario textarea:focus {
+            border-color: var(--acento);
+            background: #ffffff;
+            box-shadow: 0 0 10px var(--acento-brillo);
+        }
+
+        input[readonly] {
+            background: #f1f5f9 !important;
+            color: var(--texto-atenuado);
+        }
+
+        .alerta-licencia {
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        .alerta-advertencia-suave { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .alerta-advertencia-fuerte { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+        .alerta-peligro-bloqueo { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .contenedor-medidor-gasolina {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--tarjeta-borde);
+            padding: 18px;
+            border-radius: 16px;
+            width: 220px;
+            margin: 0 auto;
+        }
+
+        .barras-gasolina {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 5px;
+            width: 100%;
+            height: 160px;
+            margin: 12px 0;
+        }
+
+        .barra-gasolina {
+            background: #e2e8f0;
+            flex: 1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #cbd5e1;
+        }
+
+        .barra-gasolina.activo-verde { background: #10b981 !important; border-color: #059669; }
+        .barra-gasolina.activo-naranja { background: #f59e0b !important; border-color: #d97706; }
+        .barra-gasolina.activo-rojo { background: #ef4444 !important; border-color: #dc2626; }
+
+        .tabla-checklist {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--tarjeta-borde);
+        }
+
+        .tabla-checklist th,
+        .tabla-checklist td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .tabla-checklist th {
+            background: var(--primario);
+            color: #ffffff;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+        }
+
+        .tabla-checklist tr.fila-categoria td {
+            background: #dbeafe;
+            color: var(--primario);
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .tabla-checklist .col-obs {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px;
+            font-size: 0.8rem;
+        }
+
+        .boton-estado {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+            width: 64px;
+            background: var(--exito);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .boton-estado.malo { background: var(--peligro); }
+
+        .tabla-personal {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid var(--tarjeta-borde);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .tabla-personal th {
+            background: var(--primario);
+            color: #ffffff;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            padding: 8px;
+        }
+
+        .tabla-personal td {
+            border: 1px solid #e2e8f0;
+            padding: 4px;
+        }
+
+        .tabla-personal input {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            background: var(--entrada-fondo);
+            font-size: 0.85rem;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .contenedor-firmas {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .caja-firma {
+            border: 1px solid var(--tarjeta-borde);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            background: #ffffff;
+        }
+
+        .caja-firma label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primario);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .panel-firma {
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            width: 100%;
+            height: 110px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .boton-limpiar-firma {
+            margin-top: 10px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: var(--texto-atenuado);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .boton-limpiar-firma:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+        }
+
+        .contenedor-canvas {
+            text-align: center;
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        #carSvg {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            border: 2px dashed var(--primario);
+            border-radius: 16px;
+            background: #ffffff;
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #carSvg .marca { cursor: pointer; }
+
+        .tabla-pie {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            margin-top: 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--tarjeta-borde);
+        }
+
+        .tabla-pie td {
+            border: 1px solid var(--tarjeta-borde);
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--texto-atenuado);
+        }
+
+        .texto-nota {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 18px 0;
+            color: #b45309;
+            background: #fef3c7;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px dashed #fcd34d;
+            text-transform: uppercase;
+        }
+
+        .boton-enviar {
+            background: linear-gradient(135deg, var(--acento), var(--acento-brillante));
+            color: #ffffff;
+            padding: 16px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 900;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media(max-width: 992px) {
+            .control-pagina-flotante {
+                top: auto;
+                bottom: 20px;
+                right: 20px;
+                transform: none;
+                border-radius: 16px;
+                border: 1px solid var(--borde-vidrio);
+                flex-direction: row;
+                padding: 10px 14px;
+            }
+            .control-pagina-flotante p {
+                writing-mode: horizontal-tb;
+                transform: none;
+                font-size: 0.75rem;
+                color: var(--primario);
+            }
+            .boton-flotante { width: auto; padding: 6px 12px; }
+            .boton-flotante .texto-boton { display: inline !important; }
+        }
+
+        @media(max-width: 768px) {
+            body { padding: 15px; }
+            .contenedor { padding: 18px; }
+            .barra-navegacion-superior, .encabezado-izquierdo { flex-direction: column; text-align: center; }
+            .cuadricula-2, .cuadricula-3 { grid-template-columns: 1fr !important; }
+            .contenedor-firmas { grid-template-columns: 1fr; }
+            .tabla-encabezado td { display: block; width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="lienzo3d"></canvas>
+    <div class="brillo-ambiental"></div>
+
+    <div class="barra-navegacion-superior">
+        <div class="encabezado-izquierdo">
+            <img class="gsp-logo-principal" src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193" alt="Logo GSP">
+            <div>
+                <h1 class="titulo-encabezado-principal">Responsiva de Control e Inspección</h1>
+                <h4 class="subtitulo-encabezado-principal">Registro de salida/llegada, asignación e inspección vehicular</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-pagina-flotante">
+        <p id="lblPaginaActual">Pág. 1/2</p>
+        <button type="button" class="boton-flotante" onclick="alternarPagina()" title="Cambiar de página">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            <span class="texto-boton" id="btnTextLabel">Siguiente</span>
+        </button>
+    </div>
+
+    <div class="contenedor">
+        <div class="tabla-responsiva">
+            <table class="tabla-encabezado">
+                <tr>
+                    <td class="encabezado-logo"><img src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193" alt="Logo GSP" style="max-width:100%;height:auto"></td>
+                    <td class="encabezado-titulo">
+                        <h2>Global Services Providers, S.A. de C.V.</h2>
+                        <h3>Gerencia de Administración</h3>
+                        <p>Responsiva Préstamo de Automóvil</p>
+                    </td>
+                    <td style="width:28%;padding:0">
+                        <table class="tabla-control-encabezado">
+                            <tr><td><strong>Código Documento:</strong></td><td>FO-GA-08</td></tr>
+                            <tr><td><strong>Fecha de Revisión:</strong></td><td>29/09/23</td></tr>
+                            <tr><td><strong>Nivel de Revisión:</strong></td><td>01</td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <form id="formResponsivaCompleto" onsubmit="guardarRegistroCompleto(event)">
+
+            <!-- ================= PÁGINA 1 ================= -->
+            <div id="pagina1" class="seccion-pagina activo">
+
+                <fieldset>
+                    <legend>1. Responsiva Préstamo de Automóvil</legend>
+                    <div class="cuadricula-3">
+                        <div class="grupo-formulario">
+                            <label>Requiere Viáticos</label>
+                            <select name="requiere_viaticos" required>
+                                <option value="false">NO</option>
+                                <option value="true">SI</option>
+                            </select>
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>No. TAG</label>
+                            <input type="text" name="no_tag" placeholder="Escribir número de TAG">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>ID del Proyecto</label>
+                            <input type="text" id="idProyecto" name="id_proyecto" required placeholder="Ingresar ID Proyecto">
+                        </div>
+                    </div>
+
+                    <div class="cuadricula-3" style="margin-top:10px">
+                        <div class="grupo-formulario">
+                            <label>Placa</label>
+                            <input type="text" id="placaP1" readonly placeholder="Autocompletada al elegir vehículo">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Fecha</label>
+                            <input type="date" id="fechaDocumento" name="fecha_documento" required>
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Nombre del Conductor (Buscar nombre...)</label>
+                            <input type="text" id="inputConductor" list="listaConductores" name="nombre_conductor" placeholder="Escribe para buscar nombre..." required oninput="autocompletarYValidarConductor()">
+                            <datalist id="listaConductores"></datalist>
+                        </div>
+                    </div>
+
+                    <div class="cuadricula-3" style="margin-top:10px">
+                        <div class="grupo-formulario">
+                            <label>Licencia Tipo</label>
+                            <input type="text" id="licenciaTipo" name="licencia_tipo" readonly placeholder="Autocompletado">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Número</label>
+                            <input type="text" id="licenciaNum" name="licencia_numero" readonly placeholder="Autocompletado">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Vigencia</label>
+                            <input type="text" id="licenciaVigencia" name="licencia_vigencia" readonly placeholder="Autocompletado">
+                        </div>
+                    </div>
+                    <div id="alertLicencia" class="alerta-licencia"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>2. Nombre del Personal que Sale a Campo</legend>
+                    <div class="tabla-responsiva">
+                        <table class="tabla-personal">
+                            <thead>
+                                <tr>
+                                    <th>Apellido Paterno</th>
+                                    <th>Apellido Materno</th>
+                                    <th>Nombre(s)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyPersonal"></tbody>
+                        </table>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>3. Actividad a Realizar</legend>
+                    <div class="cuadricula-2">
+                        <div class="grupo-formulario">
+                            <label>Cliente</label>
+                            <input type="text" name="cliente" required placeholder="Nombre del cliente">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Destino o Ruta</label>
+                            <textarea name="destino_ruta" rows="2" required placeholder="Lugar de destino o ruta"></textarea>
+                        </div>
+                    </div>
+                    <div class="cuadricula-2" style="margin-top:10px">
+                        <div class="grupo-formulario">
+                            <label>Tipo de Proyecto</label>
+                            <input type="text" name="tipo_proyecto" required placeholder="Especificar tipo de proyecto">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Actividad a Desarrollar</label>
+                            <textarea name="actividad_desarrollar" rows="2" required placeholder="Describa brevemente la actividad..."></textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>4. Características Generales</legend>
+                    <div class="cuadricula-2">
+                        <div class="grupo-formulario">
+                            <label>Buscar Vehículo (Placa / Modelo / N° Económico)</label>
+                            <input type="text" id="inputVehiculo" list="listaVehiculos" placeholder="Escribe placas, modelo o económico..." required oninput="autocompletarVehiculo()">
+                            <datalist id="listaVehiculos"></datalist>
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Modelo / N° Económico</label>
+                            <input type="text" id="vehiculoDetalle" readonly placeholder="Autocompletado al seleccionar...">
+                        </div>
+                    </div>
+                    <div class="cuadricula-3" style="margin-top:12px">
+                        <div class="grupo-formulario">
+                            <label>Fecha de Salida</label>
+                            <input type="date" id="fechaSalida" name="fecha_salida" required>
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Hora de Salida</label>
+                            <input type="time" id="horaSalida" name="hora_salida" required>
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Km. de Salida (Modificable)</label>
+                            <input type="number" step="0.01" id="kmSalida" name="km_salida" required placeholder="Último km registrado" oninput="sincronizarPagina2()">
+                        </div>
+                    </div>
+                    <hr style="margin:15px 0;border:0;border-top:1px dashed #cbd5e1">
+                    <div class="cuadricula-3">
+                        <div class="grupo-formulario">
+                            <label>Fecha de Llegada</label>
+                            <input type="date" name="fecha_llegada">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Hora de Llegada</label>
+                            <input type="time" name="hora_llegada">
+                        </div>
+                        <div class="grupo-formulario">
+                            <label>Km. de Llegada</label>
+                            <input type="number" step="0.01" name="km_llegada" placeholder="Ingresar al retornar">
+                        </div>
+                    </div>
+                    <p style="font-size:0.73rem;color:var(--texto-atenuado);text-align:justify;margin-top:12px;line-height:1.3">
+                        RECIBÍ DE SERVICIOS GLOBALES DE AMÉRICA, S.A. DE C.V. Y/O TELECOM AND ENERGY SOLUTIONS S.A. DE C.V. VEHÍCULO PROPIEDAD DE GLOBAL SERVICES PROVIDERS, S.A. DE C.V. CUYAS CARACTERÍSTICAS, INVENTARIO Y OBSERVACIONES SE DETALLAN EN ESTE DOCUMENTO, HAGO CONSTAR QUE ESTE VEHÍCULO ES PARA UTILIZARLO EN EL DESEMPEÑO DE LAS FUNCIONES PARA LAS QUE FUI CONTRATADO, HACIÉNDOME RESPONSABLE DEL MAL USO QUE SE LE DÉ Y COMPROMETIÉNDOME A UTILIZARLO PARA LOS FINES QUE SE INDICAN. ME COMPROMETO A MANTENERLO EN LAS MEJORES CONDICIONES POSIBLES Y A REPORTAR CUALQUIER SITUACIÓN FÍSICA O MECÁNICA DEL MISMO. EN CASO DE QUE CONDUZCA SIN TENER LICENCIA DE CONDUCIR CORRESPONDIENTE, ASUMO LA RESPONSABILIDAD QUE PUDIERA CONTRAER ESTA SITUACIÓN.
+                    </p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>5. Firmas Digitales de Conformidad</legend>
+                    <div class="contenedor-firmas">
+                        <div class="caja-firma">
+                            <label>Firma de Conductor</label>
+                            <canvas id="padConductor" class="panel-firma" width="250" height="100"></canvas>
+                            <button type="button" class="boton-limpiar-firma" onclick="limpiarFirma('padConductor')">Borrar</button>
+                        </div>
+                        <div class="caja-firma">
+                            <label>Firma de Jefe de Grupo</label>
+                            <canvas id="padJefe" class="panel-firma" width="250" height="100"></canvas>
+                            <button type="button" class="boton-limpiar-firma" onclick="limpiarFirma('padJefe')">Borrar</button>
+                        </div>
+                        <div class="caja-firma">
+                            <label>Firma Autorización</label>
+                            <canvas id="padAutorizacion" class="panel-firma" width="250" height="100"></canvas>
+                            <button type="button" class="boton-limpiar-firma" onclick="limpiarFirma('padAutorizacion')">Borrar</button>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="texto-nota">NOTA: FAVOR DE BAJAR LA BASURA DE LA UNIDAD. CUALQUIER ANOMALÍA REPORTARLA AL ENTREGAR EL VEHÍCULO.<br>GRACIAS.</div>
+                <table class="tabla-pie">
+                    <tr>
+                        <td>Estructura del documento:</td>
+                        <td>Nivel de Revisión: 01</td>
+                        <td>Fecha de Emisión: 13 de julio del 2022</td>
+                        <td>Página 1 de 2</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- ================= PÁGINA 2 ================= -->
+            <div id="pagina2" class="seccion-pagina">
+                <div class="cuadricula-2">
+                    <div>
+                        <fieldset>
+                            <legend>Inventario del Vehículo</legend>
+                            <div class="tabla-responsiva">
+                                <table class="tabla-checklist">
+                                    <thead>
+                                        <tr>
+                                            <th>Concepto</th>
+                                            <th style="text-align:center">Sí / No</th>
+                                            <th>Cuántos / Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyChecklist"></tbody>
+                                </table>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div>
+                        <fieldset>
+                            <legend>Identificación y Gasolina</legend>
+                            <div class="cuadricula-3" style="margin-bottom:10px">
+                                <div class="grupo-formulario">
+                                    <label>Placas</label>
+                                    <input type="text" id="p2Placas" readonly placeholder="Auto">
+                                </div>
+                                <div class="grupo-formulario">
+                                    <label>N° Económico</label>
+                                    <input type="text" id="p2Economico" readonly placeholder="Auto">
+                                </div>
+                                <div class="grupo-formulario">
+                                    <label>Km</label>
+                                    <input type="text" id="p2Km" readonly placeholder="Auto">
+                                </div>
+                            </div>
+                            <div class="contenedor-medidor-gasolina">
+                                <strong style="color:var(--primario);font-weight:900">GAS (F - E)</strong>
+                                <div class="barras-gasolina" id="fuelGauge">
+                                    <div class="barra-gasolina" data-level="1"></div>
+                                    <div class="barra-gasolina" data-level="2"></div>
+                                    <div class="barra-gasolina" data-level="3"></div>
+                                    <div class="barra-gasolina" data-level="4"></div>
+                                    <div class="barra-gasolina" data-level="5"></div>
+                                    <div class="barra-gasolina" data-level="6"></div>
+                                    <div class="barra-gasolina" data-level="7"></div>
+                                    <div class="barra-gasolina" data-level="8"></div>
+                                </div>
+                                <span id="fuelText" style="font-size:0.8rem;font-weight:bold;color:var(--texto-atenuado)">Selecciona Nivel</span>
+                                <input type="hidden" id="inputGasolina" name="nivel_gasolina" value="0">
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Presión de Llantas (PSI)</legend>
+                            <div class="cuadricula-2">
+                                <div class="grupo-formulario"><label>Delantera Izq.</label><input type="text" name="llantadelizq" placeholder="Ej. 32"></div>
+                                <div class="grupo-formulario"><label>Delantera Der.</label><input type="text" name="llantadelder" placeholder="Ej. 32"></div>
+                                <div class="grupo-formulario"><label>Trasera Izq.</label><input type="text" name="llantatraizq" placeholder="Ej. 30"></div>
+                                <div class="grupo-formulario"><label>Trasera Der.</label><input type="text" name="llantatrader" placeholder="Ej. 30"></div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Motor — Nivel</legend>
+                            <div class="tabla-responsiva">
+                                <table class="tabla-checklist">
+                                    <tr><td>Aceite</td><td><select name="aceite"><option>BIEN</option><option>BAJO</option></select></td></tr>
+                                    <tr><td>Líquido de Frenos</td><td><select name="frenos"><option>BIEN</option><option>BAJO</option></select></td></tr>
+                                    <tr><td>Anticongelante</td><td><select name="anticongelante"><option>BIEN</option><option>BAJO</option></select></td></tr>
+                                    <tr><td>Limpia Parabrisas</td><td><select name="limpiaparabrisas"><option>BIEN</option><option>BAJO</option></select></td></tr>
+                                </table>
+                            </div>
+                            <div class="grupo-formulario" style="margin-top:10px">
+                                <label>Observaciones</label>
+                                <textarea name="observaciones" rows="5" placeholder="Observaciones generales..."></textarea>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend>Inspección Visual de Carrocería</legend>
+                    <div class="contenedor-canvas">
+                        <p style="font-size:0.8rem;color:var(--texto-atenuado);margin-bottom:10px;font-weight:700">Toca sobre la silueta para tachar (X) las partes dañadas. Toca una X para quitarla.</p>
+                        <svg id="carSvg" viewBox="0 0 800 350" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="800" height="350" fill="#fff"/>
+                            <g fill="none" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                                <!-- VISTA LATERAL -->
+                                <g>
+                                    <path d="M30 150 L30 128 Q32 118 52 114 L98 108 Q118 62 172 58 L262 58 Q300 62 322 108 L352 114 Q372 120 372 140 L372 150 Z" fill="#f8fafc"/>
+                                    <path d="M112 106 Q130 72 172 70 L204 70 L204 106 Z"/>
+                                    <path d="M212 70 L262 70 Q290 74 306 106 L212 106 Z"/>
+                                    <path d="M204 70 L204 150 M212 70 L212 150 M100 134 L150 134 M270 134 L330 134"/>
+                                    <path d="M34 130 L50 130 M356 128 L370 128"/>
+                                    <circle cx="100" cy="152" r="30" fill="#e2e8f0"/><circle cx="100" cy="152" r="17" fill="#fff"/><circle cx="100" cy="152" r="4"/>
+                                    <circle cx="300" cy="152" r="30" fill="#e2e8f0"/><circle cx="300" cy="152" r="17" fill="#fff"/><circle cx="300" cy="152" r="4"/>
+                                </g>
+                                <!-- VISTA TRASERA -->
+                                <g>
+                                    <path d="M470 150 L470 90 Q472 62 498 56 L612 56 Q638 62 640 90 L640 150 Q640 160 630 160 L480 160 Q470 160 470 150 Z" fill="#f8fafc"/>
+                                    <path d="M492 66 L618 66 L626 98 L484 98 Z"/>
+                                    <rect x="476" y="104" width="30" height="16" rx="4"/><rect x="604" y="104" width="30" height="16" rx="4"/>
+                                    <rect x="520" y="118" width="70" height="20" rx="3"/>
+                                    <path d="M474 142 L636 142"/>
+                                    <rect x="482" y="160" width="24" height="22" rx="4" fill="#cbd5e1"/><rect x="604" y="160" width="24" height="22" rx="4" fill="#cbd5e1"/>
+                                </g>
+                                <!-- VISTA FRONTAL -->
+                                <g>
+                                    <path d="M70 340 L70 280 Q72 252 98 246 L212 246 Q238 252 240 280 L240 340 Q240 346 232 346 L78 346 Q70 346 70 340 Z" fill="#f8fafc" transform="translate(0,-8)"/>
+                                    <path d="M92 258 L218 258 L226 292 L84 292 Z" transform="translate(0,-8)"/>
+                                    <path d="M78 298 Q92 292 112 296 L112 312 Q92 316 78 312 Z M232 298 Q218 292 198 296 L198 312 Q218 316 232 312 Z" transform="translate(0,-8)"/>
+                                    <rect x="122" y="300" width="66" height="18" rx="3" transform="translate(0,-8)"/>
+                                    <path d="M74 330 L236 330" transform="translate(0,-8)"/>
+                                </g>
+                                <!-- VISTA SUPERIOR -->
+                                <g>
+                                    <path d="M420 292 Q420 240 450 234 L520 232 L690 232 Q760 236 770 292 Q760 348 690 352 L520 352 L450 350 Q420 344 420 292 Z" fill="#f8fafc" transform="translate(0,-26)"/>
+                                    <path d="M520 246 L610 240 L610 344 L520 338 Z M618 240 L690 244 L690 340 L618 344 Z" transform="translate(0,-26)"/>
+                                    <path d="M470 262 L508 262 L508 322 L470 322 Z M700 262 L744 270 L744 314 L700 322 Z" transform="translate(0,-26)"/>
+                                    <rect x="468" y="232" width="34" height="10" rx="4" fill="#cbd5e1" transform="translate(0,-26)"/><rect x="468" y="342" width="34" height="10" rx="4" fill="#cbd5e1" transform="translate(0,-26)"/>
+                                    <rect x="690" y="232" width="34" height="10" rx="4" fill="#cbd5e1" transform="translate(0,-26)"/><rect x="690" y="342" width="34" height="10" rx="4" fill="#cbd5e1" transform="translate(0,-26)"/>
+                                </g>
+                            </g>
+                            <g fill="#1e3a8a" font-size="12" font-weight="700" font-family="Segoe UI,sans-serif" text-anchor="middle">
+                                <text x="200" y="198">LATERAL</text>
+                                <text x="555" y="198">TRASERA</text>
+                                <text x="155" y="340">FRONTAL</text>
+                                <text x="595" y="340">SUPERIOR</text>
+                            </g>
+                            <g id="marcas"></g>
+                        </svg>
+                        <br>
+                        <button type="button" class="boton-limpiar-firma" onclick="limpiarMarcas()">Limpiar Marcas</button>
+                    </div>
+                </fieldset>
+
+                <table class="tabla-pie">
+                    <tr>
+                        <td>Estructura del documento:</td>
+                        <td>Nivel de Revisión: 01</td>
+                        <td>Fecha de Emisión: 13 de julio del 2022</td>
+                        <td>Página 2 de 2</td>
+                    </tr>
+                </table>
+                <button type="submit" class="boton-enviar">Guardar Responsiva Completa</button>
+            </div>
+        </form>
+    </div>
+
+<script>
+        const API_BASE = 'http://localhost:3000/api';
+        const ESTADO_COMO_BOOLEANO = true;
+        const estadoDB = ok => ESTADO_COMO_BOOLEANO ? ok : (ok ? 'SI' : 'NO');
+
+        let paginaActual = 1, dbConductores = {}, dbVehiculos = {}, bloqueoFormulario = false, vehiculoSeleccionadoPlaca = null, vehiculoSeleccionado = null;
+
+        /* --- NAVEGACIÓN --- */
+        function alternarPagina() {
+            const p1 = document.getElementById('pagina1'), p2 = document.getElementById('pagina2');
+            if (paginaActual === 1) {
+                p1.classList.remove('activo'); p2.classList.add('activo'); paginaActual = 2;
+                lblPaginaActual.textContent = "Pág. 2/2"; btnTextLabel.textContent = "Ver Frente";
+                sincronizarPagina2();
+            } else {
+                p2.classList.remove('activo'); p1.classList.add('activo'); paginaActual = 1;
+                lblPaginaActual.textContent = "Pág. 1/2"; btnTextLabel.textContent = "Siguiente";
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function sincronizarPagina2() {
+            const km = kmSalida.value;
+            p2Placas.value = vehiculoSeleccionadoPlaca || "";
+            p2Economico.value = vehiculoSeleccionado ? vehiculoSeleccionado.numero_economico : "";
+            p2Km.value = km ? `${km} KM` : "";
+        }
+
+        /* --- CARGAR CONDUCTORES --- */
+        async function cargarConductoresDesdeBD() {
+            try {
+                const res = await fetch(`${API_BASE}/conductores`);
+                const conductores = await res.json();
+                listaConductores.innerHTML = ''; dbConductores = {};
+                conductores.forEach(c => {
+                    dbConductores[c.nombre_completo] = { id_conductor: c.id_conductor, tipo: c.tipo_licencia, numero: c.numero_licencia, vigencia: c.fecha_vencimiento, es_permanente: c.es_permanente };
+                    const o = document.createElement('option'); o.value = c.nombre_completo; listaConductores.appendChild(o);
+                });
+            } catch (err) { console.error("Error al obtener conductores:", err); }
+        }
+
+        /* --- CARGAR VEHÍCULOS --- */
+        async function cargarVehiculosDesdeBD() {
+            try {
+                const res = await fetch(`${API_BASE}/vehiculos`);
+                const vehiculos = await res.json();
+                listaVehiculos.innerHTML = ''; dbVehiculos = {};
+                vehiculos.forEach(v => {
+                    if (v.estatus === false) return;
+                    const placaVehiculo = v.placa || v.serie || "S/N";
+                    const modeloTexto = `${v.marca || ''} ${v.submarca || ''} ${v.modelo || ''}`.trim();
+                    const nEcon = v.id || 'N/A';
+                    const textoBusqueda = `${placaVehiculo} - ${modeloTexto} (Econ: ${nEcon})`;
+                    
+                    dbVehiculos[placaVehiculo] = { 
+                        placa: placaVehiculo, 
+                        modelo: modeloTexto, 
+                        numero_economico: nEcon, 
+                        km_salida: v.kilometraje || 0, 
+                        textoBusqueda: textoBusqueda 
+                    };
+                    const o = document.createElement('option'); o.value = textoBusqueda; listaVehiculos.appendChild(o);
+                });
+            } catch (err) { console.error("Error al obtener vehículos:", err); }
+        }
+
+        function autocompletarYValidarConductor() {
+            const nombre = inputConductor.value.trim(), alertBox = document.getElementById("alertLicencia"), data = dbConductores[nombre];
+            if (!data) {
+                licenciaTipo.value = licenciaNum.value = licenciaVigencia.value = "";
+                alertBox.style.display = "none"; bloqueoFormulario = false; return;
+            }
+            licenciaTipo.value = data.tipo || ""; licenciaNum.value = data.numero || "";
+            const esPermanente = data.es_permanente === true || (data.tipo && data.tipo.toString().toLowerCase().includes("permanente")) || !data.vigencia;
+            licenciaVigencia.value = (!esPermanente && data.vigencia) ? data.vigencia.toString().split("T")[0] : "Permanente";
+            if (esPermanente) { alertBox.style.display = "none"; bloqueoFormulario = false; return; }
+            const hoy = new Date(), fv = new Date(data.vigencia); hoy.setHours(0,0,0,0); fv.setHours(0,0,0,0);
+            const d = Math.ceil((fv - hoy) / 86400000);
+            alertBox.style.display = "block"; bloqueoFormulario = false;
+            if (d < 0) { alertBox.className = "alerta-licencia alerta-peligro-bloqueo"; alertBox.innerHTML = "⛔ <strong>ERROR DE REGISTRO:</strong> Licencia VENCIDA. No se puede procesar el registro."; bloqueoFormulario = true; }
+            else if (d <= 15) { alertBox.className = "alerta-licencia alerta-advertencia-fuerte"; alertBox.innerHTML = `⚠️ <strong>ALERTA URGENTE:</strong> Licencia por vencer en ${d} días.`; }
+            else if (d <= 30) { alertBox.className = "alerta-licencia alerta-advertencia-suave"; alertBox.innerHTML = `ℹ️ <strong>AVISO:</strong> Licencia vencerá en ${d} días.`; }
+            else alertBox.style.display = "none";
+        }
+
+        function autocompletarVehiculo() {
+            const val = inputVehiculo.value.trim();
+            const v = Object.values(dbVehiculos).find(x => x.textoBusqueda === val || x.placa === val);
+            vehiculoSeleccionado = v || null;
+            vehiculoSeleccionadoPlaca = v ? v.placa : null;
+            placaP1.value = v ? v.placa : "";
+            vehiculoDetalle.value = v ? `${v.modelo} (N° Econ: ${v.numero_economico})` : "";
+            kmSalida.value = v ? v.km_salida : "";
+            sincronizarPagina2();
+        }
+
+        /* --- PERSONAL QUE SALE A CAMPO --- */
+        const tbodyPersonal = document.getElementById("tbodyPersonal");
+        for (let i = 0; i < 5; i++) {
+            tbodyPersonal.insertAdjacentHTML('beforeend', `<tr>
+                <td><input type="text" id="pp_${i}" autocomplete="off"></td>
+                <td><input type="text" id="pm_${i}" autocomplete="off"></td>
+                <td><input type="text" id="pn_${i}" autocomplete="off"></td>
+            </tr>`);
+        }
+
+        /* --- INVENTARIO --- */
+        const itemsChecklist = [
+            { cat: "EXTERIOR", col: "espejos", name: "Espejos" },
+            { cat: "EXTERIOR", col: "limpiadores", name: "Limpiadores" },
+            { cat: "EXTERIOR", col: "rin", name: "Tapones Rin" },
+            { cat: "EXTERIOR", col: "placas", name: "Placas" },
+            { cat: "EXTERIOR", col: "faciadelantera", name: "Facia Delantera" },
+            { cat: "EXTERIOR", col: "emblemas", name: "Emblemas" },
+            { cat: "EXTERIOR", col: "cuartos", name: "Cuartos" },
+            { cat: "EXTERIOR", col: "molduras", name: "Molduras" },
+            { cat: "EXTERIOR", col: "calaveras", name: "Calaveras" },
+            { cat: "EXTERIOR", col: "faciatrasera", name: "Facia Trasera" },
+            { cat: "EXTERIOR", col: "cristales", name: "Cristales" },
+            { cat: "EXTERIOR", col: "rayones", name: "Rayones" },
+            { cat: "EXTERIOR", col: "golpes", name: "Golpes" },
+            { cat: "EXTERIOR", col: "manijas", name: "Manijas" },
+            { cat: "EXTERIOR", col: "tapongasolina", name: "Tapón de Gasolina" },
+            { cat: "INTERIOR", col: "claxon", name: "Claxon" },
+            { cat: "INTERIOR", col: "retrovisor", name: "Retrovisor" },
+            { cat: "INTERIOR", col: "perillas", name: "Perillas" },
+            { cat: "INTERIOR", col: "manijasint", name: "Manijas" },
+            { cat: "INTERIOR", col: "cinturones", name: "Cinturón de Seguridad" },
+            { cat: "INTERIOR", col: "tapetes", name: "Tapetes" },
+            { cat: "INTERIOR", col: "llaves", name: "Llaves" },
+            { cat: "INTERIOR", col: "vestiduras", name: "Vestiduras" },
+            { cat: "INTERIOR", col: "viceras", name: "Víceras" },
+            { cat: "INTERIOR", col: "documentacion", name: "Documentos Guantera" },
+            { cat: "CAJUELA", col: "refaccion", name: "Llanta de Refacción" },
+            { cat: "CAJUELA", col: "gato", name: "Gato" },
+            { cat: "CAJUELA", col: "llave", name: "Llave de Cruz" },
+            { cat: "CAJUELA", col: "senales", name: "Señales de Emergencia" },
+            { cat: "CAJUELA", col: "alfombra", name: "Alfombra" },
+            { cat: "CAJUELA", col: "tapa", name: "Tapa de Cajuela" }
+        ];
+        const estadoChk = {};
+        (function construirChecklist() {
+            const tb = document.getElementById("tbodyChecklist");
+            let catActual = "";
+            itemsChecklist.forEach((it, i) => {
+                if (it.cat !== catActual) {
+                    catActual = it.cat;
+                    const th = document.createElement("tr"); th.className = "fila-categoria";
+                    th.innerHTML = `<td colspan="3">${it.cat}${it.cat === "EXTERIOR" ? " — Cuántos" : " — Observaciones"}</td>`;
+                    tb.appendChild(th);
+                }
+                estadoChk[it.col] = true;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${it.name}</td>
+                    <td style="text-align:center"><button type="button" class="boton-estado" id="chk_btn_${i}" onclick="toggleChecklist(${i})">SÍ</button></td>
+                    <td><input type="text" class="col-obs" id="chk_obs_${i}" placeholder="${it.cat === 'EXTERIOR' ? 'Cuántos' : 'Observaciones'}"></td>`;
+                tb.appendChild(tr);
+            });
+        })();
+
+        function toggleChecklist(i) {
+            const it = itemsChecklist[i], btn = document.getElementById(`chk_btn_${i}`);
+            estadoChk[it.col] = !estadoChk[it.col];
+            btn.classList.toggle("malo", !estadoChk[it.col]);
+            btn.textContent = estadoChk[it.col] ? "SÍ" : "NO";
+        }
+
+        /* --- GASOLINA --- */
+        const fuelBars = document.querySelectorAll(".barra-gasolina");
+        fuelBars.forEach(bar => bar.addEventListener("click", function () {
+            const level = parseInt(this.dataset.level);
+            inputGasolina.value = level; fuelText.textContent = `Nivel: ${level} / 8 Barras`;
+            fuelBars.forEach(b => {
+                const l = parseInt(b.dataset.level);
+                b.classList.remove("activo-verde", "activo-naranja", "activo-rojo");
+                if (l <= level) b.classList.add(l <= 2 ? "activo-rojo" : l <= 4 ? "activo-naranja" : "activo-verde");
+            });
+        }));
+
+        /* --- FIRMAS --- */
+        function initCanvas(id) {
+            const c = document.getElementById(id), ctx = c.getContext('2d'); let d = false;
+            ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#1e293b";
+            const pos = e => { const r = c.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; return { x: (p.clientX - r.left) * (c.width / r.width), y: (p.clientY - r.top) * (c.height / r.height) }; };
+            const ini = e => { d = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); };
+            const mov = e => { if (!d) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            const fin = () => d = false;
+            c.addEventListener('mousedown', ini); c.addEventListener('mousemove', mov); c.addEventListener('mouseup', fin); c.addEventListener('mouseleave', fin);
+            c.addEventListener('touchstart', ini, { passive: false }); c.addEventListener('touchmove', mov, { passive: false }); c.addEventListener('touchend', fin);
+        }
+        ['padConductor', 'padJefe', 'padAutorizacion'].forEach(initCanvas);
+        function limpiarFirma(id) { const c = document.getElementById(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+
+        /* --- DIAGRAMA DE CARROCERÍA --- */
+        const carSvg = document.getElementById('carSvg'), gMarcas = document.getElementById('marcas');
+        let marcasDanio = [];
+        function dibujarMarca(m) {
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            g.setAttribute("class", "marca");
+            g.innerHTML = `<circle cx="${m.x}" cy="${m.y}" r="13" fill="transparent"/><path d="M${m.x-9} ${m.y-9} L${m.x+9} ${m.y+9} M${m.x+9} ${m.y-9} L${m.x-9} ${m.y+9}" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>`;
+            g.addEventListener('pointerdown', ev => {
+                ev.stopPropagation();
+                marcasDanio = marcasDanio.filter(x => x !== m); g.remove();
+            });
+            gMarcas.appendChild(g);
+        }
+        carSvg.addEventListener('pointerdown', e => {
+            const pt = carSvg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+            const p = pt.matrixTransform(carSvg.getScreenCTM().inverse());
+            const m = { x: Math.round(p.x), y: Math.round(p.y) };
+            marcasDanio.push(m); dibujarMarca(m);
+        });
+        function limpiarMarcas() { marcasDanio = []; gMarcas.innerHTML = ''; }
+        function carroceriaAPng() {
+            return new Promise(resolve => {
+                const xml = new XMLSerializer().serializeToString(carSvg);
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas'); c.width = 1600; c.height = 700;
+                    const ctx = c.getContext('2d'); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(null);
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+            });
+        }
+
+        /* --- GUARDAR --- */
+        async function guardarRegistroCompleto(e) {
+            e.preventDefault();
+            if (bloqueoFormulario) return alert("No se puede procesar el registro: la licencia del conductor está VENCIDA.");
+            const conductorObj = dbConductores[inputConductor.value.trim()];
+            if (!conductorObj) return alert("Seleccione un conductor válido de la lista.");
+            if (!vehiculoSeleccionadoPlaca) return alert("Seleccione un vehículo válido de la lista.");
+
+            const fd = new FormData(document.getElementById('formResponsivaCompleto'));
+
+            const personal_campo = [];
+            for (let i = 0; i < 5; i++) {
+                const r = { apellido_paterno: document.getElementById(`pp_${i}`).value.trim(), apellido_materno: document.getElementById(`pm_${i}`).value.trim(), nombres: document.getElementById(`pn_${i}`).value.trim() };
+                if (r.apellido_paterno || r.apellido_materno || r.nombres) personal_campo.push(r);
+            }
+
+            const inspeccion = {};
+            itemsChecklist.forEach((it, i) => {
+                inspeccion[it.col] = estadoDB(estadoChk[it.col]);
+                inspeccion[it.col + '_obs'] = document.getElementById(`chk_obs_${i}`).value.trim();
+            });
+            ['llantadelizq', 'llantadelder', 'llantatraizq', 'llantatrader', 'aceite', 'frenos', 'anticongelante', 'limpiaparabrisas', 'observaciones']
+                .forEach(k => inspeccion[k] = fd.get(k) || '');
+            inspeccion.gasolina = parseInt(fd.get('nivel_gasolina')) || 0;
+
+            const payload = {
+                id_proyecto: fd.get('id_proyecto'),
+                requiere_viaticos: fd.get('requiere_viaticos') === 'true',
+                no_tag: fd.get('no_tag'),
+                id_conductor: conductorObj.id_conductor,
+                placa_vehiculo: vehiculoSeleccionadoPlaca,
+                fecha_documento: fd.get('fecha_documento'),
+                personal_campo,
+                cliente: fd.get('cliente'),
+                destino_ruta: fd.get('destino_ruta'),
+                tipo_proyecto: fd.get('tipo_proyecto'),
+                actividad_desarrollar: fd.get('actividad_desarrollar'),
+                fecha_salida: fd.get('fecha_salida'),
+                hora_salida: fd.get('hora_salida'),
+                km_salida: parseFloat(fd.get('km_salida')),
+                fecha_llegada: fd.get('fecha_llegada') || null,
+                hora_llegada: fd.get('hora_llegada') || null,
+                km_llegada: fd.get('km_llegada') ? parseFloat(fd.get('km_llegada')) : null,
+                firma_conductor: padConductor.toDataURL(),
+                firma_jefe_grupo: padJefe.toDataURL(),
+                firma_autorizacion: padAutorizacion.toDataURL(),
+                inspeccion,
+                carroceria_danio_canvas: await carroceriaAPng(),
+                carroceria_marcas: marcasDanio
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/responsivas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (res.ok) { alert("✅ ¡Responsiva e inspección guardadas correctamente en la tabla 'inspeccion'!"); location.reload(); }
+                else { const err = await res.json().catch(() => ({})); alert("❌ Error al guardar en la base de datos: " + (err.error || 'Error del servidor')); }
+            } catch (err) { console.error(err); alert("❌ No se pudo conectar con el servidor backend."); }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            cargarConductoresDesdeBD(); cargarVehiculosDesdeBD();
+            const ahora = new Date();
+            fechaSalida.valueAsDate = ahora; fechaDocumento.valueAsDate = ahora;
+            horaSalida.value = ahora.toTimeString().substring(0, 5);
+        });
+
+        /* --- FONDO 3D --- */
+        const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, .1, 1000);
+        const renderizador = new THREE.WebGLRenderer({ canvas: document.getElementById('lienzo3d'), alpha: true, antialias: true });
+        renderizador.setSize(innerWidth, innerHeight); renderizador.setPixelRatio(Math.min(devicePixelRatio, 2));
+        const n = 1000, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+        for (let i = 0; i < n * 3; i += 3) {
+            pos[i] = (Math.random() - .5) * 18; pos[i+1] = (Math.random() - .5) * 18; pos[i+2] = (Math.random() - .5) * 18;
+            col[i] = .4 + Math.random() * .2; col[i+1] = .6 + Math.random() * .3; col[i+2] = .9;
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        const particulas = new THREE.Points(geo, new THREE.PointsMaterial({ size: .04, vertexColors: true, transparent: true, opacity: .5 }));
+        escena.add(particulas); camara.position.z = 5;
+        let rx = 0, ry = 0;
+        document.addEventListener('mousemove', e => { rx = e.clientX / innerWidth - .5; ry = e.clientY / innerHeight - .5; });
+        (function animar3D() {
+            requestAnimationFrame(animar3D);
+            particulas.rotation.y += .001; particulas.rotation.x += .0005;
+            camara.position.x += (rx * .5 - camara.position.x) * .05; camara.position.y += (-ry * .5 - camara.position.y) * .05;
+            camara.lookAt(escena.position); renderizador.render(escena, camara);
+        })();
+        addEventListener('resize', () => { camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); renderizador.setSize(innerWidth, innerHeight); });
+    </script>
+</body>
+</html>

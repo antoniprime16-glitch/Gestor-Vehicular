@@ -1,0 +1,59 @@
+Encender base de datos:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Detener procesos de ejecucion:
+Stop-Process -Id (Get-NetTcpConnection -LocalPort 3000).OwningProcess -Force
+
+/* BOTÓN VOLVER TIPO CÁPSULA 3D */
+        .btn-volver-capsula {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            padding: 4px 22px 4px 5px;
+            border-radius: 50px;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .btn-volver-capsula .icon-circle {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0d3255;
+            box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.25), inset -1px -1px 3px rgba(0,0,0,0.1);
+            margin-right: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-volver-capsula:hover {
+            transform: translateX(-20px);
+            box-shadow: 0 8px 20px rgba(0, 180, 216, 0.4);
+            background: linear-gradient(135deg, #42f5ff, #00b4d8cc);
+        }
+
+        .btn-volver-capsula:hover .icon-circle {
+            transform: scale(1.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
+        }
+
+
+<!-- BOTÓN DE VOLVER (ESTILO CÁPSULA 3D) -->
+        <button class="btn-volver-capsula" onclick="window.history.back()">
+            <span class="icon-circle">
+                <i class="fa-solid fa-angles-left"></i>
+            </span>
+            Volver
+        </button>
+    </div>
+

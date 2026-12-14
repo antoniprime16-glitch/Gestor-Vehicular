@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSP | Portal de Acceso al Sistema </title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tipografía Corporativa: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gspNavy: '#1e3a8a',
+                        gspBlue: '#2563eb',
+                        gspAccent: '#3b82f6',
+                        gspCyan: '#06b6d4',
+                        gspDark: '#0f172a'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0f172a;
+            /* Fondo fotográfico de gestión vehicular / flota corporativa con veladura azul pizarra */
+            background-image:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 58, 138, 0.65) 100%),
+                url('https://renting.cr/wp-content/uploads/2025/12/carros_eficientes_en_consumo_de_combustible--1024x538.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .fuente-despliegue {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Tarjeta principal estilo cristal ahumado ejecutivo */
+        .panel-vidrio {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Campos blancos nítidos de alto contraste */
+        .input-corporativo {
+            width: 100%;
+            padding: 0.82rem 1rem 0.82rem 2.75rem;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            color: #0f172a;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .input-corporativo::placeholder {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .input-corporativo:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+        }
+
+        /* Botón corporativo sólido */
+        .boton-corporativo {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .boton-corporativo:hover:not(:disabled) {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .boton-corporativo:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            background: #475569;
+            box-shadow: none;
+        }
+
+        /* Estructura y animación del panel deslizante */
+        .contenedor-deslizante {
+            position: relative;
+            width: 1100px;
+            max-width: 95vw;
+            height: 600px;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .contenedor-formulario {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.75rem 3.25rem;
+        }
+
+        .contenedor-usuario {
+            left: 0;
+            z-index: 2;
+        }
+
+        .contenedor-admin {
+            left: 0;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .contenedor-usuario {
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .contenedor-admin {
+            transform: translateX(100%);
+            opacity: 1;
+            z-index: 5;
+            animation: mostrarAdmin 0.6s;
+        }
+
+        @keyframes mostrarAdmin {
+            0%, 49.99% { opacity: 0; z-index: 1; }
+            50%, 100% { opacity: 1; z-index: 5; }
+        }
+
+        .contenedor-capa-superior {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            z-index: 100;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .contenedor-capa-superior {
+            transform: translateX(-100%);
+            border-left: none;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .capa-superior {
+            position: relative;
+            left: -100%;
+            height: 100%;
+            width: 200%;
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.94) 0%, rgba(15, 23, 42, 0.96) 100%);
+            transform: translateX(0);
+            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            display: flex;
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .capa-superior {
+            transform: translateX(50%);
+        }
+
+        .panel-capa-superior {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 0 2.75rem;
+            text-align: center;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .capa-izquierda {
+            transform: translateX(-20%);
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .capa-izquierda {
+            transform: translateX(0);
+        }
+
+        .capa-derecha {
+            right: 0;
+            transform: translateX(0);
+        }
+
+        .contenedor-deslizante.panel-derecho-activo .capa-derecha {
+            transform: translateX(20%);
+        }
+
+        /* Transición corporativa suave de acceso */
+        #destelloCosmico {
+            position: fixed;
+            inset: 0;
+            background: #f0f4f8;
+            z-index: 99999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease-in-out;
+        }
+
+        body.supernova-activa .envoltorio-portal {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: all 0.45s ease-out;
+        }
+
+        @media (max-width: 900px) {
+            .contenedor-deslizante {
+                width: 100%;
+                max-width: 440px;
+                height: auto;
+                min-height: 520px;
+                border-radius: 1rem;
+            }
+            .contenedor-capa-superior { display: none; }
+            .contenedor-formulario { width: 100% !important; position: relative !important; transform: none !important; opacity: 1 !important; padding: 2.25rem 1.75rem; }
+            .contenedor-admin { display: none; }
+            .contenedor-deslizante.panel-derecho-activo .contenedor-usuario { display: none; }
+            .contenedor-deslizante.panel-derecho-activo .contenedor-admin { display: flex; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative overflow-x-hidden">
+
+    <!-- Cortina de Transición -->
+    <div id="destelloCosmico"></div>
+
+    <!-- Modal Corporativo de Notificación -->
+    <div id="modalPersonalizado" class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-200">
+        <div class="bg-slate-900/95 p-7 rounded-xl max-w-md w-full mx-4 text-center transform scale-95 transition-all duration-200 border border-slate-700 shadow-2xl" id="cajaModal">
+            <div id="iconoModal" class="w-12 h-12 mx-auto mb-4 rounded-lg flex items-center justify-center text-xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="tituloModal" class="text-lg fuente-despliegue font-bold text-white mb-2">Aviso del Sistema</h3>
+            <p id="mensajeModal" class="text-slate-300 text-sm mb-6 leading-relaxed whitespace-pre-line">Mensaje descriptivo del sistema GSP.</p>
+            <button onclick="cerrarModal()" class="w-full py-2.5 rounded-lg fuente-despliegue font-semibold text-sm text-white boton-corporativo">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Wrapper Principal del Portal -->
+    <div class="envoltorio-portal relative z-10 flex flex-col items-center justify-center w-full flex-1 p-4">
+        <div class="contenedor-deslizante panel-vidrio" id="contenedorDeslizante">
+            
+            <!-- 1. FORMULARIO DE ACCESO DE USUARIO -->
+            <div class="contenedor-formulario contenedor-usuario">
+                <div class="mb-6">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-blue-300">Portal de Solicitudes</span>
+                    </div>
+                    <h2 class="text-2xl fuente-despliegue font-extrabold tracking-tight text-white">Inicio de Sesión</h2>
+                    <p class="text-slate-300 text-xs mt-1">Ingrese sus credenciales corporativas para solicitar unidades</p>
+                </div>
+
+                <form id="formularioUsuario" onsubmit="validarYRedirigir(event, 'usuario')" class="space-y-4">
+                    <div>
+                        <label for="correoUsr" class="block text-xs font-medium text-slate-200 mb-1.5">Correo electrónico</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </span>
+                            <input type="text" id="correoUsr" placeholder="usuario@gspmex.com" required autocomplete="username" class="input-corporativo">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="passUsr" class="block text-xs font-medium text-slate-200 mb-1.5">Contraseña</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </span>
+                            <input type="password" id="passUsr" placeholder="Ingresa tu contraseña" required autocomplete="current-password" class="input-corporativo pr-11">
+                            
+                            <!-- Icono mostrar/ocultar contraseña -->
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 cursor-pointer text-slate-500 hover:text-blue-600 transition-colors" onclick="togglePassword('passUsr', this)" title="Mostrar u ocultar contraseña">
+                                <i class="fa-solid fa-eye text-sm"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSubmitUsr" class="w-full py-3 fuente-despliegue font-bold text-sm uppercase tracking-wider boton-corporativo flex items-center justify-center gap-2.5 mt-3">
+                        <span>Iniciar Sesión</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-sm"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-4 border-t border-white/10 text-center lg:hidden">
+                    <button type="button" onclick="alternarPanelAdmin()" class="text-xs font-medium text-blue-300 hover:text-white transition-colors">
+                        ¿Acceso administrativo? <span class="underline font-semibold">Ingresar aquí</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. FORMULARIO DE ACCESO DE ADMINISTRADOR -->
+            <div class="contenedor-formulario contenedor-admin">
+                <div class="mb-6">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-cyan-300">Administración Central</span>
+                    </div>
+                    <h2 class="text-2xl fuente-despliegue font-extrabold tracking-tight text-white">Panel Administrador</h2>
+                    <p class="text-slate-300 text-xs mt-1">Supervisión y gestión global de flota vehicular</p>
+                </div>
+
+                <form id="formularioAdmin" onsubmit="validarYRedirigir(event, 'administrador')" class="space-y-4">
+                    <div>
+                        <label for="correoAdm" class="block text-xs font-medium text-slate-200 mb-1.5">ID Administrador / Correo</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-user-shield text-sm"></i>
+                            </span>
+                            <input type="text" id="correoAdm" placeholder="administrador@gspmex.com" required autocomplete="username" class="input-corporativo">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="passAdm" class="block text-xs font-medium text-slate-200 mb-1.5">Contraseña de seguridad</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-key text-sm"></i>
+                            </span>
+                            <input type="password" id="passAdm" placeholder="Ingresa tu contraseña" required autocomplete="current-password" class="input-corporativo pr-11">
+                            
+                            <!-- Icono mostrar/ocultar contraseña -->
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 cursor-pointer text-slate-500 hover:text-blue-600 transition-colors" onclick="togglePassword('passAdm', this)" title="Mostrar u ocultar contraseña">
+                                <i class="fa-solid fa-eye text-sm"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSubmitAdm" class="w-full py-3 fuente-despliegue font-bold text-sm uppercase tracking-wider boton-corporativo flex items-center justify-center gap-2.5 mt-3">
+                        <span>Acceder al Panel</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-sm"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-4 border-t border-white/10 text-center lg:hidden">
+                    <button type="button" onclick="alternarPanelAdmin()" class="text-xs font-medium text-blue-300 hover:text-white transition-colors">
+                        &larr; Volver al acceso de <span class="underline font-semibold">Usuario</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. PANEL DESLIZANTE LATERAL (OVERLAY) -->
+            <div class="contenedor-capa-superior hidden lg:block">
+                <div class="capa-superior">
+                    <!-- Vista izquierda (Visible cuando está activo el Panel Administrador) -->
+                    <div class="panel-capa-superior capa-izquierda">
+                        <img src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193" alt="Logo GSP" class="w-16 h-16 rounded-xl bg-white p-1.5 mb-5 shadow-lg object-contain">
+                        <span class="text-[11px] font-semibold uppercase tracking-widest text-blue-300 mb-1">Global Services Providers</span>
+                        <h3 class="text-2xl fuente-despliegue font-extrabold mb-3 tracking-tight text-white">Control Administrativo</h3>
+                        <p class="text-slate-300 text-xs leading-relaxed mb-7 max-w-xs">
+                            Gestione el padrón vehicular, autorizaciones, mantenimientos y vigencia de licencias desde el centro de control operativo.
+                        </p>
+                        <button type="button" id="botonIniciarSesion" class="px-6 py-2.5 rounded-lg border border-white/35 bg-white/10 text-white fuente-despliegue font-semibold text-xs uppercase tracking-wider hover:bg-white hover:text-slate-900 transition-all duration-200">
+                            <i class="fa-solid fa-user mr-1.5"></i> Acceso de Usuario
+                        </button>
+                    </div>
+
+                    <!-- Vista derecha (Visible cuando está activo el Acceso de Usuario) -->
+                    <div class="panel-capa-superior capa-derecha">
+                        <img src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193" alt="Logo GSP" class="w-16 h-16 rounded-xl bg-white p-1.5 mb-5 shadow-lg object-contain">
+                        <span class="text-[11px] font-semibold uppercase tracking-widest text-blue-300 mb-1">Global Services Providers</span>
+                        <h3 class="text-2xl fuente-despliegue font-extrabold mb-3 tracking-tight text-white">Control Vehicular</h3>
+                        <p class="text-slate-300 text-xs leading-relaxed mb-7 max-w-xs">
+                            Bienvenido al sistema institucional de asignación de unidades. Ingrese con su cuenta corporativa para registrar y consultar solicitudes.
+                        </p>
+                        <button type="button" id="botonRegistrarse" class="px-6 py-2.5 rounded-lg border border-white/35 bg-white/10 text-white fuente-despliegue font-semibold text-xs uppercase tracking-wider hover:bg-white hover:text-slate-900 transition-all duration-200">
+                            <i class="fa-solid fa-shield-halved mr-1.5"></i> Panel Administrador
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="mt-6 text-center text-xs text-slate-300/80 font-medium">
+            &copy; 2026 GSP Global Services Providers S.A. de C.V. &middot; Sistema Institucional de Control Vehicular
+        </footer>
+    </div>
+
+    <script>
+        let esSupernovaActiva = false;
+
+        // --- MOSTRAR / OCULTAR CONTRASEÑA ---
+        function togglePassword(inputId, iconContainer) {
+            const input = document.getElementById(inputId);
+            const icon = iconContainer.querySelector('i');
+            
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        // --- LÓGICA DE INTENTOS Y BLOQUEO ---
+        const estadoLogin = {
+            usuario: { intentos: 0, bloqueado: false, timer: null, btn: document.getElementById('btnSubmitUsr') },
+            administrador: { intentos: 0, bloqueado: false, timer: null, btn: document.getElementById('btnSubmitAdm') }
+        };
+
+        estadoLogin.usuario.htmlOriginal = estadoLogin.usuario.btn.innerHTML;
+        estadoLogin.administrador.htmlOriginal = estadoLogin.administrador.btn.innerHTML;
+
+        function aplicarBloqueo(tipo) {
+            const estado = estadoLogin[tipo];
+            estado.bloqueado = true;
+            let segundos = 15;
+
+            const actualizarBoton = () => {
+                estado.btn.disabled = true;
+                estado.btn.innerHTML = `<span>Bloqueado por seguridad (${segundos}s)</span><i class="fa-solid fa-lock text-sm"></i>`;
+            };
+
+            actualizarBoton();
+
+            estado.timer = setInterval(() => {
+                segundos--;
+                if (segundos > 0) {
+                    actualizarBoton();
+                } else {
+                    clearInterval(estado.timer);
+                    estado.bloqueado = false;
+                    estado.intentos = 0;
+                    estado.btn.disabled = false;
+                    estado.btn.innerHTML = estado.htmlOriginal;
+                }
+            }, 1000);
+        }
+
+        // --- GESTIÓN DE PANELES DESLIZANTES ---
+        const contenedorDeslizante = document.getElementById('contenedorDeslizante');
+        const botonRegistrarse = document.getElementById('botonRegistrarse');
+        const botonIniciarSesion = document.getElementById('botonIniciarSesion');
+
+        botonRegistrarse.addEventListener('click', () => {
+            contenedorDeslizante.classList.add('panel-derecho-activo');
+        });
+
+        botonIniciarSesion.addEventListener('click', () => {
+            contenedorDeslizante.classList.remove('panel-derecho-activo');
+        });
+
+        function alternarPanelAdmin() {
+            contenedorDeslizante.classList.toggle('panel-derecho-activo');
+        }
+
+        // --- MODAL PERSONALIZADO ---
+        function mostrarModal(titulo, mensaje, esError = true) {
+            const modal = document.getElementById('modalPersonalizado');
+            const cajaModal = document.getElementById('cajaModal');
+            const tituloModal = document.getElementById('tituloModal');
+            const mensajeModal = document.getElementById('mensajeModal');
+            const iconoModal = document.getElementById('iconoModal');
+
+            tituloModal.textContent = titulo;
+            mensajeModal.textContent = mensaje;
+
+            if (esError) {
+                iconoModal.className = "w-12 h-12 mx-auto mb-4 rounded-lg flex items-center justify-center text-xl bg-rose-500/15 text-rose-400 border border-rose-500/30";
+                iconoModal.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                cajaModal.className = "bg-slate-900/95 p-7 rounded-xl max-w-md w-full mx-4 text-center transform transition-all duration-200 border border-rose-500/40 shadow-2xl scale-100";
+            } else {
+                iconoModal.className = "w-12 h-12 mx-auto mb-4 rounded-lg flex items-center justify-center text-xl bg-blue-500/15 text-blue-400 border border-blue-500/30";
+                iconoModal.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                cajaModal.className = "bg-slate-900/95 p-7 rounded-xl max-w-md w-full mx-4 text-center transform transition-all duration-200 border border-blue-500/40 shadow-2xl scale-100";
+            }
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById('modalPersonalizado');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // --- TRANSICIÓN DE REDIRECCIÓN ---
+        function desatarSupernova(destinoUrl) {
+            if (esSupernovaActiva) return;
+            esSupernovaActiva = true;
+            document.body.classList.add('supernova-activa');
+            setTimeout(() => { 
+                document.getElementById('destelloCosmico').style.opacity = '1'; 
+            }, 350);
+            setTimeout(() => { 
+                window.location.href = destinoUrl; 
+            }, 750);
+        }
+
+        // --- VALIDACIÓN PRINCIPAL ---
+        async function validarYRedirigir(event, tipoEsperado) {
+            event.preventDefault();
+
+            if (estadoLogin[tipoEsperado].bloqueado) {
+                return;
+            }
+
+            let correo = "";
+            let pass = "";
+
+            if (tipoEsperado === 'usuario') {
+                correo = document.getElementById('correoUsr').value.trim();
+                pass = document.getElementById('passUsr').value.trim();
+            } else {
+                correo = document.getElementById('correoAdm').value.trim();
+                pass = document.getElementById('passAdm').value.trim();
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ correo, contraseña: pass })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    estadoLogin[tipoEsperado].intentos++;
+                    const intentosRestantes = 3 - estadoLogin[tipoEsperado].intentos;
+
+                    if (estadoLogin[tipoEsperado].intentos >= 3) {
+                        mostrarModal('Límite Excedido', 'Has superado el número máximo de 3 intentos fallidos. El formulario se ha bloqueado por 15 segundos por tu seguridad.', true);
+                        aplicarBloqueo(tipoEsperado);
+                    } else {
+                        mostrarModal('Acceso Denegado', `${data.error || 'Credenciales incorrectas.'}\n\nTe quedan ${intentosRestantes} intento(s).`, true);
+                    }
+                    return;
+                }
+
+                const usuario = data.usuario;
+                const rolLower = usuario.rol.toLowerCase().trim();
+
+                if (tipoEsperado === 'administrador') {
+                    if (rolLower !== 'administrador' && rolLower !== 'admin' && rolLower !== 'gestor' && rolLower !== 'auxiliar') {
+                        mostrarModal('Aviso de Inicio de Sesión', 'Lo sentimos, las cuentas de "USUARIO" no tienen autorización para acceder al panel de control central de GSP. Inicie sesión en el panel correspondiente, gracias.', true);
+                        return;
+                    }
+                }
+
+                if (tipoEsperado === 'usuario') {
+                    if (rolLower === 'administrador' || rolLower === 'admin' || rolLower === 'gestor' || rolLower === 'auxiliar') {
+                        mostrarModal('Aviso de Inicio de Sesión', 'Esta cuenta cuenta con privilegios administrativos o de auxiliar. Utilice el panel correspondiente para su inicio de sesión.', true);
+                        return;
+                    }
+                }
+
+                estadoLogin[tipoEsperado].intentos = 0;
+
+                sessionStorage.setItem('idUsuario', usuario.id);
+                sessionStorage.setItem('nombreUsuario', usuario.nombre);
+                sessionStorage.setItem('rolUsuario', usuario.rol);
+                sessionStorage.setItem('correoUsuario', usuario.correo);
+
+                let destinoRedireccion = 'dashboard.html';
+                if (tipoEsperado === 'usuario') {
+                    destinoRedireccion = 'solicitud_carro_usuario.html';
+                }
+
+                desatarSupernova(destinoRedireccion);
+
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                mostrarModal('Error de Red', 'No se pudo conectar con el servidor central GSP (puerto 3000). Verifique que esté encendido.', true);
+            }
+        }
+    </script>
+</body>
+</html>

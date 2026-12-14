@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSP | Sistema de Gestión de Licencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --gsp-navy:#1e3a8a;
+  --gsp-navy-deep:#0f172a;
+  --gsp-slate-header:#1e293b;
+  --gsp-blue:#2563eb;
+  --gsp-accent:#3b82f6;
+
+  /* Superficies armonizadas en escala Slate suave */
+  --canvas-bg:#dbe4f0;
+  --surface-card:#f8fafc;
+  --surface-elevated:#f1f5f9;
+  --border-subtle:#cbd5e1;
+  --border-strong:#94a3b8;
+
+  --texto-principal:#0f172a;
+  --texto-secundario:#334155;
+  --texto-atenuado:#64748b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  min-height:100%;
+  background-color:var(--canvas-bg);
+  color:var(--texto-principal);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  position:relative;
+  background-image:
+    linear-gradient(135deg, rgba(226, 232, 240, 0.92) 0%, rgba(203, 213, 225, 0.90) 100%),
+    url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+
+/* Barra superior institucional */
+.barra-navegacion-superior{
+  position:sticky;
+  top:0;
+  z-index:100;
+  width:100%;
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:linear-gradient(90deg, var(--gsp-navy-deep) 0%, var(--gsp-navy) 100%);
+  padding:12px 32px;
+  border-bottom:1px solid rgba(148, 163, 184, 0.25);
+  box-shadow:0 4px 18px rgba(15, 23, 42, 0.16);
+}
+.encabezado-izquierdo{display:flex;align-items:center;gap:14px}
+.gsp-logo-principal{
+  width:40px;
+  height:40px;
+  border-radius:9px;
+  background:var(--surface-card);
+  padding:3px;
+  object-fit:contain;
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.25);
+  flex-shrink:0;
+}
+.titulo-encabezado-principal{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:1.12rem;
+  font-weight:800;
+  color:#f8fafc;
+  letter-spacing:-0.01em;
+  line-height:1.2;
+}
+.subtitulo-encabezado-principal{
+  margin-top:2px;
+  color:#93c5fd;
+  font-size:.72rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+/* Contenedor principal armonizado */
+.contenedor-licencias{
+  position:relative;
+  z-index:3;
+  width:calc(100% - 56px);
+  max-width:1680px;
+  margin:24px auto;
+  background:var(--surface-card);
+  padding:26px 28px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(15, 23, 42, 0.07);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+}
+
+/* Panel de Controles */
+.panel-controles{
+  display:grid;
+  grid-template-columns:1fr 1.35fr;
+  gap:20px;
+  margin-bottom:22px;
+}
+.grupo-tarjeta{
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--gsp-navy);
+  border-radius:12px;
+  padding:18px 20px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+
+.boton{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.8rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  color:#f8fafc;
+  flex:1;
+  min-width:140px;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton:hover:not(:disabled){transform:translateY(-1px)}
+.boton:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.boton-verde,.boton-azul{
+  background:var(--gsp-navy);
+  box-shadow:0 3px 10px rgba(30, 58, 138, 0.22);
+}
+.boton-verde:hover:not(:disabled),.boton-azul:hover:not(:disabled){
+  background:var(--gsp-blue);
+}
+.boton-naranja{
+  background:var(--gsp-blue);
+}
+.boton-rojo{
+  background:#ffe4e6;
+  color:#be123c;
+  border:1px solid #fecdd3;
+}
+.boton-rojo:hover:not(:disabled){
+  background:#e11d48;
+  color:#ffffff;
+  border-color:#e11d48;
+}
+
+.caja-busqueda-licencias{position:relative;width:100%}
+.caja-busqueda-licencias input{
+  width:100%;
+  padding:10px 14px 10px 38px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  outline:none;
+  transition:all .2s ease;
+}
+.caja-busqueda-licencias input::placeholder{color:#94a3b8;font-weight:400}
+.caja-busqueda-licencias input:focus{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.caja-busqueda-licencias i{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--texto-atenuado);
+  font-size:.85rem;
+}
+
+.filtro-oficinas-contenedor{width:100%;margin:2px 0}
+.boton-oficinas{
+  width:100%;
+  padding:9px 36px 9px 14px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.79rem;
+  font-weight:700;
+  color:var(--gsp-navy);
+  cursor:pointer;
+  outline:none;
+  appearance:none;
+  background-image:url('data:image/svg+xml;utf8,<svg fill="%231e3a8a" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton-oficinas:focus{
+  border-color:var(--gsp-blue);
+  background-color:#ffffff;
+}
+
+.contenedor-filtros{display:flex;gap:9px;width:100%;margin-top:2px;flex-wrap:wrap}
+.chip-filtro{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 11px;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.72rem;
+  font-weight:700;
+  cursor:pointer;
+  border:1px solid var(--border-subtle);
+  background:var(--surface-card);
+  transition:all .15s ease;
+  flex:1;
+  justify-content:center;
+  min-width:120px;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.chip-filtro:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15, 23, 42, 0.08)}
+.chip-vencidas{color:#be123c;border-color:#fecdd3;background:#ffe4e6}
+.chip-vencer{color:#b45309;border-color:#fde68a;background:#fef3c7}
+.chip-vigente{color:#047857;border-color:#a7f3d0;background:#d1fae5}
+.chip-permanente{color:#0369a1;border-color:#bae6fd;background:#e0f2fe}
+
+.insignia-conteo{
+  background:var(--surface-card);
+  color:var(--texto-principal);
+  padding:2px 7px;
+  border-radius:6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.73rem;
+  font-weight:700;
+  border:1px solid rgba(15, 23, 42, 0.12);
+}
+
+/* Tabla Slate Suave */
+.tabla-responsiva{
+  width:100%;
+  overflow-x:auto;
+  background:var(--surface-elevated);
+  border-radius:10px;
+  border:1px solid var(--border-subtle);
+}
+.tabla-licencias{width:100%;border-collapse:collapse;text-align:left;font-size:.82rem;min-width:960px}
+.tabla-licencias th{
+  background:var(--gsp-slate-header);
+  color:#f1f5f9;
+  padding:12px 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  font-size:.71rem;
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+.tabla-licencias td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--border-subtle);
+  vertical-align:middle;
+  font-weight:500;
+  color:var(--texto-secundario);
+  background:var(--surface-card);
+}
+.tabla-licencias tbody tr:nth-child(even) td{
+  background:var(--surface-elevated);
+}
+.tabla-licencias td strong{color:var(--texto-principal);font-weight:600}
+.tabla-licencias tbody tr:hover td{background:#e0e7ff !important}
+.fila-desactivada td{opacity:.62}
+.ico-foto{color:var(--gsp-blue);margin-left:7px;font-size:.85rem}
+
+.etiqueta-estado{
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.7rem;
+  font-weight:700;
+  display:inline-block;
+  white-space:nowrap;
+  letter-spacing:.02em;
+}
+.estado-vigente{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
+.estado-vencer{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.estado-vencida{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+.estado-permanente{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+.estado-inactivo{background:#e2e8f0;color:#475569;border:1px solid #cbd5e1}
+
+.insignia-oficina{
+  background:#e0e7ff;
+  color:var(--gsp-navy);
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.74rem;
+  font-weight:600;
+  border:1px solid #c7d2fe;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.insignia-placas{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:.77rem;
+  background:var(--surface-elevated);
+  color:var(--gsp-navy);
+  padding:4px 8px;
+  border-radius:6px;
+  border:1px solid var(--border-subtle);
+  display:inline-block;
+}
+
+.acciones-rapidas{display:flex;align-items:center;gap:12px}
+.boton-accion-mini{
+  background:none;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.65rem;
+  font-weight:700;
+  transition:all .2s;
+  text-transform:uppercase;
+}
+.boton-accion-mini:hover{transform:translateY(-2px)}
+.boton-det-mini{color:var(--gsp-navy)}
+.boton-editar-mini{color:#b45309}
+.boton-eliminar-mini{color:#e11d48;font-size:1.02rem;cursor:pointer;transition:all .2s}
+.boton-eliminar-mini:hover{transform:scale(1.15);color:#be123c}
+
+.interruptor{position:relative;display:inline-block;width:38px;height:19px}
+.interruptor input{opacity:0;width:0;height:0}
+.control-deslizable{
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#cbd5e1;
+  transition:.3s;
+  border-radius:20px;
+  border:1px solid #94a3b8;
+}
+.control-deslizable:before{
+  position:absolute;
+  content:"";
+  height:11px;
+  width:11px;
+  left:3px;
+  bottom:3px;
+  background:#ffffff;
+  transition:.3s;
+  border-radius:50%;
+}
+input:checked+.control-deslizable{background:#059669;border-color:#047857}
+input:checked+.control-deslizable:before{transform:translateX(19px)}
+
+/* Modales Armonizados */
+.modal-superposicion{
+  position:fixed;
+  inset:0;
+  background:rgba(15, 23, 42, 0.65);
+  backdrop-filter:blur(3px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+  padding:16px;
+}
+.modal-superposicion.activo{opacity:1;pointer-events:all}
+.modal-tarjeta{
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+  width:100%;
+  max-width:540px;
+  border-radius:14px;
+  padding:26px 28px;
+  box-shadow:0 22px 45px -12px rgba(15, 23, 42, 0.35);
+  transform:translateY(-12px);
+  transition:transform .25s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-tarjeta.ancho{max-width:860px}
+.modal-superposicion.activo .modal-tarjeta{transform:translateY(0)}
+.modal-encabezado{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--border-subtle);
+  padding-bottom:12px;
+}
+.modal-encabezado h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  font-size:1.02rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.modal-cerrar{
+  background:none;
+  border:none;
+  font-size:1.25rem;
+  cursor:pointer;
+  color:var(--texto-atenuado);
+}
+.modal-cerrar:hover{color:#e11d48}
+
+.cuadricula-apellidos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grupo-formulario{margin-bottom:15px}
+.grupo-formulario label{
+  display:block;
+  font-size:.77rem;
+  font-weight:600;
+  margin-bottom:5px;
+  color:var(--texto-secundario);
+}
+.grupo-formulario input,.grupo-formulario select{
+  width:100%;
+  padding:9px 13px;
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  outline:none;
+  font-family:'Inter',sans-serif;
+  font-size:.86rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  transition:all .2s ease;
+}
+.grupo-formulario input:focus,.grupo-formulario select:focus{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.grupo-casilla{display:flex;align-items:center;gap:9px;margin-top:9px}
+.grupo-casilla input{width:16px;height:16px;padding:0;accent-color:var(--gsp-navy);cursor:pointer}
+.modal-acciones{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.boton-cancelar{
+  background:var(--surface-elevated);
+  color:var(--texto-secundario);
+  border:1px solid var(--border-subtle);
+  flex:initial;
+}
+.boton-cancelar:hover{background:#e2e8f0;color:var(--texto-principal)}
+
+.resultados-busqueda-eliminar{
+  max-height:220px;
+  overflow-y:auto;
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  margin-top:8px;
+  background:var(--surface-elevated);
+}
+.item-resultado-eliminar{
+  padding:10px 14px;
+  border-bottom:1px solid var(--border-subtle);
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:.84rem;
+}
+.item-resultado-eliminar:last-child{border-bottom:none}
+.item-resultado-eliminar:hover{background:#e2e8f0}
+.item-resultado-eliminar.seleccionado{
+  background:#ffe4e6;
+  border-left:4px solid #e11d48;
+  color:#be123c;
+  font-weight:600;
+}
+
+/* Foto de Credencial */
+.zona-foto{
+  border:1px dashed var(--border-strong);
+  border-radius:10px;
+  padding:14px;
+  background:var(--surface-elevated);
+  text-align:center;
+}
+.zona-foto .vista{
+  width:100%;
+  aspect-ratio:1.6/1;
+  border-radius:8px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  color:#94a3b8;
+  font-size:.84rem;
+  font-weight:600;
+  flex-direction:column;
+  gap:6px;
+}
+.zona-foto .vista img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.zona-foto .vista i{font-size:2rem;color:#cbd5e1}
+.fila-foto{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn-foto{
+  flex:1;
+  min-width:130px;
+  padding:9px 12px;
+  border-radius:8px;
+  border:1px solid #c7d2fe;
+  background:#e0e7ff;
+  color:var(--gsp-navy);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.75rem;
+  cursor:pointer;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  text-decoration:none;
+  transition:all .2s;
+}
+.btn-foto:hover{background:var(--gsp-navy);color:#ffffff;border-color:var(--gsp-navy)}
+.btn-foto.rojo{color:#be123c;background:#ffe4e6;border-color:#fecdd3}
+.btn-foto.rojo:hover{background:#e11d48;color:#ffffff;border-color:#e11d48}
+
+.detalle-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.dato{padding:9px 0;border-bottom:1px solid var(--border-subtle)}
+.dato small{
+  display:block;
+  font-size:.69rem;
+  font-weight:700;
+  color:var(--texto-atenuado);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  margin-bottom:2px;
+}
+.dato strong{font-size:.93rem;color:var(--texto-principal);font-weight:700}
+
+#lightbox{
+  position:fixed;
+  inset:0;
+  background:rgba(15, 23, 42, 0.88);
+  backdrop-filter:blur(4px);
+  z-index:2000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  cursor:zoom-out;
+}
+#lightbox.activo{display:flex}
+#lightbox img{max-width:100%;max-height:100%;border-radius:10px;background:#ffffff;box-shadow:0 25px 50px rgba(0, 0, 0, 0.6)}
+
+footer{
+  margin-top:auto;
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:12px 32px;
+  font-size:.74rem;
+  font-weight:500;
+  color:var(--texto-secundario);
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-elevated);
+}
+
+@media(max-width:992px){
+  .panel-controles{grid-template-columns:1fr}
+  .contenedor-licencias{width:calc(100% - 32px);padding:20px}
+}
+@media(max-width:768px){
+  .barra-navegacion-superior{flex-direction:column;text-align:center;gap:10px;padding:14px 18px}
+  .encabezado-izquierdo{flex-direction:column;gap:8px}
+  .contenedor-licencias{width:calc(100% - 20px);margin:16px auto;padding:16px}
+  .grupo-tarjeta{padding:14px}
+  .boton{font-size:.78rem;padding:10px;width:100%;flex:none}
+  .modal-tarjeta{padding:18px}
+  .detalle-grid,.cuadricula-apellidos{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-navegacion-superior">
+ <div class="encabezado-izquierdo">
+  <div>
+   <h1 class="titulo-encabezado-principal">Sistema de Gestión de Licencias</h1>
+   <h4 class="subtitulo-encabezado-principal">GSP Global Services Providers &middot; Control de Personal y Documentación</h4>
+  </div>
+ </div>
+</div>
+
+<div class="contenedor-licencias">
+ <div class="panel-controles">
+  <div class="grupo-tarjeta">
+   <button class="boton boton-verde" id="btnAgregarLicencia"><i class="fa-solid fa-circle-plus"></i> Agregar Licencia</button>
+   <button class="boton boton-rojo" id="btnEliminarGlobal"><i class="fa-solid fa-trash"></i> Eliminar</button>
+  </div>
+  <div class="grupo-tarjeta" style="flex-direction:column;align-items:stretch;">
+   <div class="caja-busqueda-licencias"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="inputBuscar" placeholder="Buscar por nombre, apellidos o número de licencia..."></div>
+   <div class="filtro-oficinas-contenedor">
+    <select id="filtroOficinaSelect" class="boton-oficinas" onchange="filtrarPorOficina(this.value)">
+     <option value="todas">TODAS LAS OFICINAS</option>
+     <option value="1">San Angel</option>
+     <option value="2">Rio Bamba</option>
+     <option value="3">Toluca</option>
+     <option value="4">Pachuca</option>
+     <option value="5">Torreon</option>
+     <option value="6">Queretaro</option>
+     <option value="7">Baja California</option>
+    </select>
+   </div>
+   <div class="contenedor-filtros">
+    <div class="chip-filtro chip-vencidas" onclick="filtrarPorEstado('vencida')"><i class="fa-solid fa-circle-xmark"></i> Vencidas <span class="insignia-conteo" id="conteoVencidas">0</span></div>
+    <div class="chip-filtro chip-vencer" onclick="filtrarPorEstado('vencer')"><i class="fa-solid fa-triangle-exclamation"></i> Por Vencer <span class="insignia-conteo" id="conteoVencer">0</span></div>
+    <div class="chip-filtro chip-vigente" onclick="filtrarPorEstado('vigente')"><i class="fa-solid fa-circle-check"></i> Vigentes <span class="insignia-conteo" id="conteoVigentes">0</span></div>
+    <div class="chip-filtro chip-permanente" onclick="filtrarPorEstado('permanente')"><i class="fa-solid fa-infinity"></i> Permanentes <span class="insignia-conteo" id="conteoPermanentes">0</span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="tabla-responsiva">
+  <table class="tabla-licencias" id="tablaLicencias">
+   <thead><tr><th>Nombre Completo</th><th>Número de Licencia</th><th>Tipo de Licencia</th><th>Vencimiento</th><th>Oficina</th><th>Estado</th><th>Acciones Rápidas</th></tr></thead>
+   <tbody id="tbodyLicencias"></tbody>
+  </table>
+ </div>
+</div>
+
+<!-- MODAL AGREGAR / EDITAR -->
+<div class="modal-superposicion" id="modalFormulario">
+ <div class="modal-tarjeta">
+  <div class="modal-encabezado"><h3 id="modalTitulo"><i class="fa-solid fa-id-card"></i> Agregar Licencia</h3><button class="modal-cerrar" id="btnCerrarModal"><i class="fa-solid fa-xmark"></i></button></div>
+  <form id="formLicencia">
+   <input type="hidden" id="editIdConductor" value="">
+   
+   <div class="grupo-formulario">
+    <label for="nombresConductor">Nombre(s) *</label>
+    <input type="text" id="nombresConductor" placeholder="Ej. Andrea Carolina" required>
+   </div>
+
+   <div class="cuadricula-apellidos">
+    <div class="grupo-formulario">
+     <label for="apellidoPConductor">Apellido Paterno *</label>
+     <input type="text" id="apellidoPConductor" placeholder="Ej. Rojas" required>
+    </div>
+    <div class="grupo-formulario">
+     <label for="apellidoMConductor">Apellido Materno *</label>
+     <input type="text" id="apellidoMConductor" placeholder="Ej. Pineda" required>
+    </div>
+   </div>
+
+   <div class="grupo-formulario"><label for="numeroLicencia">Número de Licencia *</label><input type="text" id="numeroLicencia" placeholder="Ej. LIC-9827341" required></div>
+   <div class="grupo-formulario"><label for="tipoLicencia">Tipo de Licencia *</label>
+    <select id="tipoLicencia" required><option value="">Selecciona un tipo...</option><option value="Tipo A (Particular)">Tipo A (Particular)</option><option value="Tipo B (Público)">Tipo B (Público)</option><option value="Tipo C (Carga)">Tipo C (Carga)</option><option value="Tipo D (Especializada)">Tipo D (Especializada)</option><option value="Permanente">Permanente</option></select></div>
+   
+   <div class="grupo-formulario"><label for="idOficina">Oficina *</label>
+    <select id="idOficina" required>
+     <option value="">Selecciona una oficina...</option>
+     <option value="1">San Angel</option>
+     <option value="2">Rio Bamba</option>
+     <option value="3">Toluca</option>
+     <option value="4">Pachuca</option>
+     <option value="5">Torreon</option>
+     <option value="6">Queretaro</option>
+     <option value="7">Baja California</option>
+    </select>
+   </div>
+
+   <div class="grupo-formulario"><label for="vencimientoLicencia">Fecha de Vencimiento</label>
+    <input type="date" id="vencimientoLicencia">
+    <div class="grupo-casilla"><input type="checkbox" id="checkPermanente"><label for="checkPermanente" style="margin-bottom:0;font-weight:500;color:var(--texto-principal);">Licencia Permanente</label></div></div>
+
+   <div class="grupo-formulario">
+    <label>Foto de la credencial</label>
+    <div class="zona-foto">
+     <div class="vista" id="vistaFotoForm"><i class="fa-solid fa-id-card"></i>Sin foto</div>
+     <div class="fila-foto">
+      <label class="btn-foto" for="inputFoto" style="margin:0;"><i class="fa-solid fa-camera"></i> Subir / tomar foto</label>
+      <button type="button" class="btn-foto rojo" id="btnQuitarFoto" style="display:none;"><i class="fa-solid fa-trash-can"></i> Quitar</button>
+     </div>
+     <input type="file" id="inputFoto" accept="image/*" style="display:none;">
+    </div>
+   </div>
+
+   <div class="modal-acciones">
+    <button type="button" class="boton boton-cancelar" id="btnCancelarModal">Cancelar</button>
+    <button type="submit" class="boton boton-verde" id="btnGuardar"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="modal-superposicion" id="modalDetalle">
+ <div class="modal-tarjeta ancho">
+  <div class="modal-encabezado"><h3><i class="fa-solid fa-id-card"></i> Detalle de Licencia</h3><button class="modal-cerrar" id="btnCerrarDetalle"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="detalle-grid">
+   <div class="zona-foto">
+    <div class="vista" id="vistaFotoDetalle"></div>
+    <div class="fila-foto" id="accionesFotoDetalle"></div>
+   </div>
+   <div id="datosDetalle"></div>
+  </div>
+  <div class="modal-acciones">
+   <button type="button" class="boton boton-cancelar" id="btnCerrarDetalle2">Cerrar</button>
+   <button type="button" class="boton boton-verde" id="btnEditarDesdeDetalle"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+  </div>
+ </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal-superposicion" id="modalEliminar">
+ <div class="modal-tarjeta" style="border-top-color:#e11d48;">
+  <div class="modal-encabezado"><h3 style="color:#be123c;"><i class="fa-solid fa-trash-can"></i> Eliminar Licencia</h3><button class="modal-cerrar" id="btnCerrarModalEliminar"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="grupo-formulario"><label for="inputBuscarEliminar">Buscar por nombre o número de licencia:</label>
+   <div class="caja-busqueda-licencias"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="inputBuscarEliminar" placeholder="Escribe para buscar..."></div></div>
+  <div class="grupo-formulario"><label>Resultados (haz clic en la persona que deseas eliminar):</label>
+   <div id="listaResultadosEliminar" class="resultados-busqueda-eliminar"><div style="padding:12px;color:var(--texto-atenuado);text-align:center;">Escribe algo para buscar...</div></div></div>
+  <div class="modal-acciones">
+   <button type="button" class="boton boton-cancelar" id="btnCancelarEliminar">Cancelar</button>
+   <button type="button" class="boton boton-rojo" id="btnConfirmarEliminar" disabled><i class="fa-solid fa-trash"></i> Eliminar</button>
+  </div>
+ </div>
+</div>
+
+<div id="lightbox" onclick="this.classList.remove('activo')"><img id="lightboxImg" alt="Credencial"></div>
+
+<script>
+const API_URL='http://localhost:3000/api/conductores';
+let licencias=[],filtroEstadoActual='todos',filtroOficinaActual='todas',idSeleccionadoEliminar=null;
+let idDetalle=null,fotoNueva=null,fotoQuitar=false,cargando=false;
+const fotosCache={};
+
+const CATALOGO_OFICINAS={
+ '1':'San Angel','2':'Rio Bamba','3':'Toluca','4':'Pachuca','5':'Torreon','6':'Queretaro','7':'Baja California'
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const tbody=$('tbodyLicencias'),inputBuscar=$('inputBuscar'),modalFormulario=$('modalFormulario'),formLicencia=$('formLicencia'),
+ checkPermanente=$('checkPermanente'),vencimientoLicencia=$('vencimientoLicencia'),modalEliminar=$('modalEliminar'),
+ inputBuscarEliminar=$('inputBuscarEliminar'),listaResultadosEliminar=$('listaResultadosEliminar'),btnConfirmarEliminar=$('btnConfirmarEliminar');
+
+function notificarDashboard(){
+ try{if(window.parent&&typeof window.parent.cargarDashboard==='function')window.parent.cargarDashboard()}catch(e){}
+}
+
+async function cargarConductores(){
+ if(cargando)return;
+ cargando=true;
+ try{
+  const res=await fetch(API_URL);
+  if(!res.ok)throw new Error('Error al conectar con la API');
+  const data=await res.json();
+  licencias=data.map(i=>{
+   const nombres = i.nombres || '';
+   const apellido_p = i.apellido_p || '';
+   const apellido_m = i.apellido_m || '';
+   const nombreArmado = [nombres, apellido_p, apellido_m].filter(Boolean).join(' ').trim();
+   const idOfi = i.id_oficina ? String(i.id_oficina) : '';
+   const nomOfi = i.nombre_oficina || CATALOGO_OFICINAS[idOfi] || 'Sin Asignar';
+
+   return {
+    id: i.id_conductor || i.id,
+    nombres,
+    apellido_p,
+    apellido_m,
+    nombre: nombreArmado || i.nombre_completo || 'Sin Nombre',
+    numero: i.numero_licencia || 'S/N',
+    tipo: i.tipo_licencia || 'Particular',
+    vencimiento: i.fecha_vencimiento ? i.fecha_vencimiento.toString().split('T')[0] : '',
+    esPermanente: i.es_permanente === true || (i.tipo_licencia && i.tipo_licencia.toLowerCase().includes('permanente')),
+    activo: i.activo !== false && i.estatus !== false,
+    id_oficina: idOfi,
+    oficina_nombre: nomOfi,
+    tieneFoto: i.tiene_foto === true
+   };
+  });
+  renderTabla();
+ }catch(err){console.error('Error al cargar la base de datos:',err)}
+ finally{cargando=false}
+}
+
+function formatearFecha(f){
+ if(!f||f.toLowerCase().includes('permanente'))return 'Permanente';
+ const p=f.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:f;
+}
+function obtenerEstado(item){
+ if(!item.activo)return{texto:'Inactivo',clase:'estado-inactivo',codigo:'inactivo'};
+ if(item.esPermanente||!item.vencimiento||item.tipo.toLowerCase().includes('permanente'))return{texto:'Permanente',clase:'estado-permanente',codigo:'permanente'};
+ const fv=new Date(item.vencimiento+'T00:00:00'),hoy=new Date();hoy.setHours(0,0,0,0);
+ if(fv<hoy)return{texto:'Vencida',clase:'estado-vencida',codigo:'vencida'};
+ const d=(fv-hoy)/864e5;
+ return d<=90?{texto:'Próximo a Vencer',clase:'estado-vencer',codigo:'vencer'}:{texto:'Vigente',clase:'estado-vigente',codigo:'vigente'};
+}
+
+function renderTabla(){
+ tbody.innerHTML='';
+ const q=inputBuscar.value.toLowerCase();
+ let cV=0,cX=0,cD=0,cP=0;
+ licencias.forEach(item=>{
+  const est=obtenerEstado(item);
+  if(item.activo){if(est.codigo==='vigente')cV++;if(est.codigo==='vencer')cX++;if(est.codigo==='vencida')cD++;if(est.codigo==='permanente')cP++}
+  const okTxt=(item.nombre||'').toLowerCase().includes(q)||(item.numero||'').toLowerCase().includes(q)||(item.tipo||'').toLowerCase().includes(q);
+  const okEst=filtroEstadoActual==='todos'||est.codigo===filtroEstadoActual;
+  const okOfi=filtroOficinaActual==='todas'||String(item.id_oficina)===String(filtroOficinaActual);
+  if(!(okTxt&&okEst&&okOfi))return;
+  const tr=document.createElement('tr');
+  if(!item.activo)tr.classList.add('fila-desactivada');
+  tr.innerHTML=`
+   <td><strong>${esc(item.nombre)}</strong>${item.tieneFoto?'<i class="fa-solid fa-camera ico-foto" title="Tiene foto de credencial"></i>':''}</td>
+   <td><span class="insignia-placas">${esc(item.numero)}</span></td>
+   <td>${esc(item.tipo)}</td>
+   <td>${item.esPermanente?'Permanente':formatearFecha(item.vencimiento)}</td>
+   <td><span class="insignia-oficina"><i class="fa-solid fa-location-dot"></i> ${esc(item.oficina_nombre)}</span></td>
+   <td><span class="etiqueta-estado ${est.clase}">${est.texto}</span></td>
+   <td><div class="acciones-rapidas">
+    <button class="boton-accion-mini boton-det-mini" onclick="verDetalle(${item.id})" title="Ver detalle y credencial"><i class="fa-solid fa-id-card"></i> Detalle</button>
+    <button class="boton-accion-mini boton-editar-mini" onclick="editarLicencia(${item.id})" title="Editar"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+    <label class="interruptor"><input type="checkbox" ${item.activo?'checked':''} onchange="toggleEstado(${item.id},${item.activo})"><span class="control-deslizable"></span></label>
+    <i class="fa-solid fa-trash-can boton-eliminar-mini" onclick="eliminarLicenciaBD(${item.id})" title="Eliminar"></i>
+   </div></td>`;
+  tbody.appendChild(tr);
+ });
+ $('conteoVigentes').textContent=cV;$('conteoVencer').textContent=cX;$('conteoVencidas').textContent=cD;$('conteoPermanentes').textContent=cP;
+}
+
+/* ---------- FOTO DE LA CREDENCIAL ---------- */
+async function obtenerFoto(id){
+ if(id in fotosCache)return fotosCache[id];
+ try{
+  const r=await fetch(`${API_URL}/${id}/foto`);
+  const d=r.ok?await r.json():{};
+  return fotosCache[id]=d.foto||null;
+ }catch(e){console.error('Foto:',e);return null}
+}
+function reducirImagen(file,max=1200,calidad=.82){
+ return new Promise((ok,fail)=>{
+  const fr=new FileReader();fr.onerror=fail;
+  fr.onload=()=>{
+   const img=new Image();img.onerror=fail;
+   img.onload=()=>{
+    const k=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    ok(c.toDataURL('image/jpeg',calidad));
+   };
+   img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+ });
+}
+function pintarVista(el,src,vacio){
+ el.innerHTML=src?`<img src="${src}" alt="Credencial" onclick="ampliar(this.src)">`:`<i class="fa-solid fa-id-card"></i>${vacio||'Sin foto'}`;
+}
+function ampliar(src){$('lightboxImg').src=src;$('lightbox').classList.add('activo')}
+
+$('inputFoto').addEventListener('change',async function(){
+ const f=this.files[0];this.value='';
+ if(!f)return;
+ if(!f.type.startsWith('image/')){alert('Selecciona un archivo de imagen.');return}
+ try{
+  fotoNueva=await reducirImagen(f);fotoQuitar=false;
+  pintarVista($('vistaFotoForm'),fotoNueva);$('btnQuitarFoto').style.display='flex';
+ }catch(e){console.error(e);alert('No se pudo leer la imagen.')}
+});
+$('btnQuitarFoto').addEventListener('click',()=>{
+ fotoNueva=null;fotoQuitar=true;pintarVista($('vistaFotoForm'),null);$('btnQuitarFoto').style.display='none';
+});
+
+/* ---------- DETALLE ---------- */
+async function verDetalle(id){
+ const it=licencias.find(l=>l.id===id);if(!it)return;
+ idDetalle=id;
+ const est=obtenerEstado(it);
+ let extra='';
+ if(!it.esPermanente&&it.vencimiento){
+  const d=Math.round((new Date(it.vencimiento+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
+  extra=d<0?`Venció hace ${-d} día(s)`:`Vence en ${d} día(s)`;
+ }
+ $('datosDetalle').innerHTML=`
+  <div class="dato"><small>Nombre completo</small><strong>${esc(it.nombre)}</strong></div>
+  <div class="dato"><small>Número de licencia</small><strong>${esc(it.numero)}</strong></div>
+  <div class="dato"><small>Tipo</small><strong>${esc(it.tipo)}</strong></div>
+  <div class="dato"><small>Vencimiento</small><strong>${it.esPermanente?'Permanente':formatearFecha(it.vencimiento)}</strong>${extra?`<br><span style="font-size:.78rem;color:var(--texto-atenuado);">${extra}</span>`:''}</div>
+  <div class="dato"><small>Oficina</small><strong>${esc(it.oficina_nombre)}</strong></div>
+  <div class="dato" style="border:0;"><small>Estado</small><span class="etiqueta-estado ${est.clase}">${est.texto}</span></div>`;
+ $('accionesFotoDetalle').innerHTML='';
+ $('vistaFotoDetalle').innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>Cargando foto...';
+ $('modalDetalle').classList.add('activo');
+
+ const foto=it.tieneFoto?await obtenerFoto(id):null;
+ if(idDetalle!==id)return;
+ pintarVista($('vistaFotoDetalle'),foto,'Sin foto de credencial');
+ $('accionesFotoDetalle').innerHTML=foto
+  ?`<button type="button" class="btn-foto" onclick="ampliar(fotosCache[${id}])"><i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar</button>
+    <a class="btn-foto" href="${foto}" download="Licencia_${esc(it.numero)}.jpg"><i class="fa-solid fa-download"></i> Descargar</a>`
+  :`<button type="button" class="btn-foto" onclick="editarDesdeDetalle()"><i class="fa-solid fa-camera"></i> Agregar foto</button>`;
+}
+function cerrarDetalle(){$('modalDetalle').classList.remove('activo');idDetalle=null}
+function editarDesdeDetalle(){const id=idDetalle;cerrarDetalle();if(id!==null)editarLicencia(id)}
+$('btnCerrarDetalle').addEventListener('click',cerrarDetalle);
+$('btnCerrarDetalle2').addEventListener('click',cerrarDetalle);
+$('btnEditarDesdeDetalle').addEventListener('click',editarDesdeDetalle);
+
+/* ---------- ACCIONES ---------- */
+async function toggleEstado(id,actual){
+ try{await fetch(`${API_URL}/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({activo:!actual,estatus:!actual})});await cargarConductores();notificarDashboard()}
+ catch(err){console.error('Error al actualizar estado:',err)}
+}
+async function eliminarLicenciaBD(id){
+ const it=licencias.find(l=>l.id===id);const nombre=it?it.nombre:'este registro';
+ if(!confirm(`¿Está seguro de eliminar permanentemente a ${nombre} de la base de datos?`))return;
+ try{
+  const res=await fetch(`${API_URL}/${id}`,{method:'DELETE'});
+  if(res.ok){delete fotosCache[id];await cargarConductores();notificarDashboard()}else alert('Error al eliminar registro');
+ }catch(err){console.error('Error al eliminar conductor:',err)}
+}
+
+$('btnEliminarGlobal').addEventListener('click',()=>{
+ inputBuscarEliminar.value='';idSeleccionadoEliminar=null;btnConfirmarEliminar.disabled=true;
+ renderizarResultadosBusquedaEliminar('');modalEliminar.classList.add('activo');
+});
+const cerrarModalEliminar=()=>modalEliminar.classList.remove('activo');
+$('btnCerrarModalEliminar').addEventListener('click',cerrarModalEliminar);
+$('btnCancelarEliminar').addEventListener('click',cerrarModalEliminar);
+inputBuscarEliminar.addEventListener('input',function(){renderizarResultadosBusquedaEliminar(this.value.toLowerCase().trim())});
+
+function renderizarResultadosBusquedaEliminar(filtro){
+ listaResultadosEliminar.innerHTML='';idSeleccionadoEliminar=null;btnConfirmarEliminar.disabled=true;
+ const fil=licencias.filter(i=>i.nombre.toLowerCase().includes(filtro)||i.numero.toLowerCase().includes(filtro));
+ if(!fil.length){listaResultadosEliminar.innerHTML='<div style="padding:12px;color:var(--texto-atenuado);text-align:center;">No se encontraron registros coincidentes.</div>';return}
+ fil.forEach(item=>{
+  const div=document.createElement('div');div.className='item-resultado-eliminar';
+  div.innerHTML=`<span><strong>${esc(item.nombre)}</strong> (${esc(item.numero)})</span><span style="font-size:.75rem;color:var(--texto-atenuado);">${esc(item.tipo)}</span>`;
+  div.addEventListener('click',()=>{
+   document.querySelectorAll('.item-resultado-eliminar').forEach(e=>e.classList.remove('seleccionado'));
+   div.classList.add('seleccionado');idSeleccionadoEliminar=item.id;btnConfirmarEliminar.disabled=false;
+  });
+  listaResultadosEliminar.appendChild(div);
+ });
+}
+btnConfirmarEliminar.addEventListener('click',async()=>{
+ if(idSeleccionadoEliminar===null)return;
+ await eliminarLicenciaBD(idSeleccionadoEliminar);cerrarModalEliminar();
+});
+
+/* ---------- EDITAR / AGREGAR ---------- */
+function reiniciarFoto(){fotoNueva=null;fotoQuitar=false;pintarVista($('vistaFotoForm'),null);$('btnQuitarFoto').style.display='none'}
+
+async function editarLicencia(id){
+ const item=licencias.find(l=>l.id===id);if(!item)return;
+ $('modalTitulo').innerHTML='<i class="fa-solid fa-pen-to-square"></i> Editar Licencia';
+ $('editIdConductor').value=id;
+
+ $('nombresConductor').value=item.nombres || '';
+ $('apellidoPConductor').value=item.apellido_p || '';
+ $('apellidoMConductor').value=item.apellido_m || '';
+
+ $('numeroLicencia').value=item.numero;
+ $('tipoLicencia').value=item.tipo;
+ $('idOficina').value=item.id_oficina || '';
+
+ checkPermanente.checked=item.esPermanente;
+ if(item.esPermanente){vencimientoLicencia.value='';vencimientoLicencia.disabled=true}
+ else{vencimientoLicencia.value=item.vencimiento;vencimientoLicencia.disabled=false}
+ reiniciarFoto();
+ modalFormulario.classList.add('activo');
+ if(item.tieneFoto){
+  $('vistaFotoForm').innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>Cargando foto...';
+  const f=await obtenerFoto(id);
+  if($('editIdConductor').value===String(id)&&fotoNueva===null&&!fotoQuitar){
+   pintarVista($('vistaFotoForm'),f);$('btnQuitarFoto').style.display=f?'flex':'none';
+  }
+ }
+}
+function filtrarPorEstado(e){filtroEstadoActual=filtroEstadoActual===e?'todos':e;renderTabla()}
+function filtrarPorOficina(val){filtroOficinaActual=val;renderTabla()}
+
+$('btnAgregarLicencia').addEventListener('click',()=>{
+ $('modalTitulo').innerHTML='<i class="fa-solid fa-circle-plus"></i> Agregar Licencia';$('editIdConductor').value='';
+ formLicencia.reset();vencimientoLicencia.disabled=false;reiniciarFoto();
+ modalFormulario.classList.add('activo');
+});
+const cerrarModal=()=>modalFormulario.classList.remove('activo');
+$('btnCerrarModal').addEventListener('click',cerrarModal);
+$('btnCancelarModal').addEventListener('click',cerrarModal);
+
+checkPermanente.addEventListener('change',function(){
+ if(this.checked){vencimientoLicencia.value='';vencimientoLicencia.disabled=true;vencimientoLicencia.removeAttribute('required')}
+ else{vencimientoLicencia.disabled=false;vencimientoLicencia.setAttribute('required','true')}
+});
+inputBuscar.addEventListener('input',renderTabla);
+
+formLicencia.addEventListener('submit',async function(e){
+ e.preventDefault();
+ const id=$('editIdConductor').value;
+ const es_permanente=checkPermanente.checked;
+
+ const nombres = $('nombresConductor').value.trim();
+ const apellido_p = $('apellidoPConductor').value.trim();
+ const apellido_m = $('apellidoMConductor').value.trim();
+ const id_oficina = parseInt($('idOficina').value, 10) || null;
+ const nombre_oficina = $('idOficina').selectedOptions[0]?.textContent || '';
+
+ const payload={
+  nombres,
+  apellido_p,
+  apellido_m,
+  nombre_completo: `${nombres} ${apellido_p} ${apellido_m}`.trim(),
+  numero_licencia: $('numeroLicencia').value.trim(),
+  tipo_licencia: $('tipoLicencia').value,
+  id_oficina,
+  nombre_oficina,
+  es_permanente,
+  fecha_vencimiento: es_permanente ? null : vencimientoLicencia.value
+ };
+ if(fotoNueva)payload.foto_licencia=fotoNueva;
+ else if(fotoQuitar)payload.foto_licencia=null;
+
+ const btn=$('btnGuardar');btn.disabled=true;
+ try{
+  const response=await fetch(id?`${API_URL}/${id}`:API_URL,{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(response.ok){
+   if(id)delete fotosCache[id];
+   cerrarModal();
+   await cargarConductores();
+   notificarDashboard();
+  }else alert('Error al guardar datos en la base de datos');
+ }catch(err){console.error('Error al guardar:',err);alert('No se pudo conectar con el servidor.')}
+ finally{btn.disabled=false}
+});
+
+window.addEventListener('DOMContentLoaded',()=>{
+ cargarConductores();
+ setInterval(()=>{
+  const hayModalAbierto=modalFormulario.classList.contains('activo')||$('modalDetalle').classList.contains('activo')||modalEliminar.classList.contains('activo');
+  if(!document.hidden&&!hayModalAbierto)cargarConductores();
+ },10000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarConductores()});
+});
+</script>
+</body>
+</html>

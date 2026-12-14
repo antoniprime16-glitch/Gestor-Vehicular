@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSP | Control de Usuarios y Privilegios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --gsp-navy:#1e3a8a;
+  --gsp-navy-deep:#0f172a;
+  --gsp-slate-header:#1e293b;
+  --gsp-blue:#2563eb;
+  --gsp-accent:#3b82f6;
+
+  /* Superficies armonizadas en escala Slate suave */
+  --canvas-bg:#dbe4f0;
+  --surface-card:#f8fafc;
+  --surface-elevated:#f1f5f9;
+  --border-subtle:#cbd5e1;
+  --border-strong:#94a3b8;
+
+  --texto-principal:#0f172a;
+  --texto-secundario:#334155;
+  --texto-atenuado:#64748b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  min-height:100%;
+  background-color:var(--canvas-bg);
+  color:var(--texto-principal);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  position:relative;
+  background-image:
+    linear-gradient(135deg, rgba(226, 232, 240, 0.92) 0%, rgba(203, 213, 225, 0.90) 100%),
+    url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+
+/* Barra superior institucional */
+.barra-navegacion-superior{
+  position:sticky;
+  top:0;
+  z-index:100;
+  width:100%;
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:linear-gradient(90deg, var(--gsp-navy-deep) 0%, var(--gsp-navy) 100%);
+  padding:12px 32px;
+  border-bottom:1px solid rgba(148, 163, 184, 0.25);
+  box-shadow:0 4px 18px rgba(15, 23, 42, 0.16);
+}
+.encabezado-izquierdo{display:flex;align-items:center;gap:14px}
+.gsp-logo-principal{
+  width:40px;
+  height:40px;
+  border-radius:9px;
+  background:var(--surface-card);
+  padding:3px;
+  object-fit:contain;
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.25);
+  flex-shrink:0;
+}
+.titulo-encabezado-principal{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:1.12rem;
+  font-weight:800;
+  color:#f8fafc;
+  letter-spacing:-0.01em;
+  line-height:1.2;
+}
+.subtitulo-encabezado-principal{
+  margin-top:2px;
+  color:#93c5fd;
+  font-size:.72rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+/* Contenedor principal armonizado */
+.contenedor{
+  position:relative;
+  z-index:3;
+  width:calc(100% - 56px);
+  max-width:1680px;
+  margin:24px auto;
+  background:var(--surface-card);
+  padding:26px 28px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(15, 23, 42, 0.07);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+.tarjeta-seccion{
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--gsp-navy);
+  border-radius:12px;
+  padding:20px 22px;
+}
+
+.titulo-seccion{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  font-size:.98rem;
+  font-weight:800;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--border-subtle);
+  padding-bottom:11px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+
+.cuadricula-3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.grupo-formulario{margin-bottom:15px}
+.grupo-formulario label{
+  display:block;
+  font-size:.77rem;
+  font-weight:600;
+  margin-bottom:5px;
+  color:var(--texto-secundario);
+}
+.grupo-formulario input,.grupo-formulario select{
+  width:100%;
+  padding:9px 13px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  outline:none;
+  font-family:'Inter',sans-serif;
+  font-size:.86rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  transition:all .2s ease;
+}
+.grupo-formulario select{
+  padding-right:34px;
+  cursor:pointer;
+  appearance:none;
+  background-image:url('data:image/svg+xml;utf8,<svg fill="%231e3a8a" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat:no-repeat;
+  background-position:right 9px center;
+}
+.grupo-formulario input:focus,.grupo-formulario select:focus{
+  border-color:var(--gsp-blue);
+  background-color:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.contenedor-contrasena{position:relative;display:flex;align-items:center}
+.contenedor-contrasena input{width:100%;padding-right:38px}
+.contenedor-contrasena i{
+  position:absolute;
+  right:13px;
+  cursor:pointer;
+  color:var(--texto-atenuado);
+  font-size:.88rem;
+  transition:color .2s ease;
+}
+.contenedor-contrasena i:hover{color:var(--gsp-blue)}
+
+.boton{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 18px;
+  border:none;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.8rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  color:#f8fafc;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton:hover:not(:disabled){transform:translateY(-1px)}
+.boton:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.boton-verde{
+  background:var(--gsp-navy);
+  box-shadow:0 3px 10px rgba(30, 58, 138, 0.22);
+}
+.boton-verde:hover:not(:disabled){
+  background:var(--gsp-blue);
+}
+.boton-cancelar{
+  background:var(--surface-elevated);
+  color:var(--texto-secundario);
+  border:1px solid var(--border-subtle);
+}
+.boton-cancelar:hover{background:#e2e8f0;color:var(--texto-principal)}
+
+/* Barra de búsqueda y filtro de oficinas */
+.panel-filtros-usuarios{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:14px;
+  margin-bottom:16px;
+  align-items:center;
+}
+.caja-busqueda-usuarios{position:relative;width:100%}
+.caja-busqueda-usuarios input,.caja-busqueda-usuarios select{
+  width:100%;
+  padding:10px 14px 10px 38px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  outline:none;
+  transition:all .2s ease;
+}
+.caja-busqueda-usuarios select{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.79rem;
+  font-weight:700;
+  color:var(--gsp-navy);
+  padding-right:34px;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  cursor:pointer;
+  appearance:none;
+}
+.caja-busqueda-usuarios input::placeholder{color:#94a3b8;font-weight:400}
+.caja-busqueda-usuarios input:focus,.caja-busqueda-usuarios select:focus{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.icono-izquierdo,.icono-derecho{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--texto-atenuado);
+  font-size:.85rem;
+  pointer-events:none;
+}
+.icono-izquierdo{left:13px}
+.icono-derecho{right:13px;color:var(--gsp-navy)}
+
+/* Estadísticas rápidas por oficina */
+#statsOficinaUsuarios{display:none;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.stat-oficina{
+  flex:1;
+  min-width:140px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--gsp-navy);
+  border-radius:10px;
+  padding:11px 15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.stat-oficina b{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.25rem;
+  font-weight:700;
+  color:var(--gsp-navy);
+  line-height:1;
+}
+.stat-oficina span{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.72rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--texto-secundario);
+}
+.stat-oficina.verde{border-left-color:#059669;background:#ecfdf5;border-color:#a7f3d0}
+.stat-oficina.verde b,.stat-oficina.verde span{color:#047857}
+.stat-oficina.gris{border-left-color:#64748b;background:#e2e8f0;border-color:#cbd5e1}
+.stat-oficina.gris b,.stat-oficina.gris span{color:#475569}
+
+/* Insignias en tabla */
+.insignia-oficina{
+  background:#e0e7ff;
+  color:var(--gsp-navy);
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.74rem;
+  font-weight:600;
+  border:1px solid #c7d2fe;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+
+/* Tabla Slate Suave */
+.tabla-responsiva{
+  width:100%;
+  overflow-x:auto;
+  background:var(--surface-elevated);
+  border-radius:10px;
+  border:1px solid var(--border-subtle);
+}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.82rem;min-width:920px}
+th{
+  background:var(--gsp-slate-header);
+  color:#f1f5f9;
+  padding:12px 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  font-size:.71rem;
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--border-subtle);
+  vertical-align:middle;
+  font-weight:500;
+  color:var(--texto-secundario);
+  background:var(--surface-card);
+}
+tbody tr:nth-child(even) td{
+  background:var(--surface-elevated);
+}
+td strong{color:var(--texto-principal);font-weight:600}
+tbody tr:hover td{background:#e0e7ff !important}
+
+.insignia-estado{
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.7rem;
+  font-weight:700;
+  display:inline-block;
+  white-space:nowrap;
+  letter-spacing:.02em;
+}
+.insignia-activo{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
+.insignia-inactivo{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+
+.acciones-rapidas{display:flex;align-items:center;gap:14px}
+.boton-accion-mini{
+  background:none;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.65rem;
+  font-weight:700;
+  transition:all .2s;
+  text-transform:uppercase;
+}
+.boton-accion-mini:hover{transform:translateY(-2px)}
+.boton-editar-mini{color:#b45309}
+.boton-eliminar-mini{color:#e11d48;font-size:1.02rem;cursor:pointer;transition:all .2s}
+.boton-eliminar-mini:hover{transform:scale(1.15);color:#be123c}
+
+/* Modal Armonizado */
+.modal-superposicion{
+  position:fixed;
+  inset:0;
+  background:rgba(15, 23, 42, 0.65);
+  backdrop-filter:blur(3px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+  padding:16px;
+}
+.modal-superposicion.activo{opacity:1;pointer-events:all}
+.modal-tarjeta{
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+  width:100%;
+  max-width:540px;
+  border-radius:14px;
+  padding:26px 28px;
+  box-shadow:0 22px 45px -12px rgba(15, 23, 42, 0.35);
+  transform:translateY(-12px);
+  transition:transform .25s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-superposicion.activo .modal-tarjeta{transform:translateY(0)}
+.modal-tarjeta .grupo-formulario input,.modal-tarjeta .grupo-formulario select{
+  background:var(--surface-elevated);
+}
+.modal-tarjeta .grupo-formulario input:focus,.modal-tarjeta .grupo-formulario select:focus{
+  background-color:#ffffff;
+}
+.modal-encabezado{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--border-subtle);
+  padding-bottom:12px;
+}
+.modal-encabezado h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  font-size:1.02rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.modal-cerrar{
+  background:none;
+  border:none;
+  font-size:1.25rem;
+  cursor:pointer;
+  color:var(--texto-atenuado);
+}
+.modal-cerrar:hover{color:#e11d48}
+.modal-acciones{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+
+footer{
+  margin-top:auto;
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:12px 32px;
+  font-size:.74rem;
+  font-weight:500;
+  color:var(--texto-secundario);
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-elevated);
+}
+
+@media(max-width:1024px){
+  .cuadricula-3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:992px){
+  .contenedor{width:calc(100% - 32px);padding:20px}
+}
+@media(max-width:768px){
+  .barra-navegacion-superior{flex-direction:column;text-align:center;gap:10px;padding:14px 18px}
+  .encabezado-izquierdo{flex-direction:column;gap:8px}
+  .contenedor{width:calc(100% - 20px);margin:16px auto;padding:16px}
+  .tarjeta-seccion{padding:15px}
+  .cuadricula-3,.panel-filtros-usuarios{grid-template-columns:1fr}
+  .modal-tarjeta{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-navegacion-superior">
+ <div class="encabezado-izquierdo">
+  <div>
+   <h1 class="titulo-encabezado-principal">Gestión y Control de Usuarios</h1>
+   <h4 class="subtitulo-encabezado-principal">GSP Global Services Providers &middot; Asignación de Permisos, Oficinas y Privilegios de Acceso</h4>
+  </div>
+ </div>
+</div>
+
+<div class="contenedor">
+ <!-- SECCIÓN ALTA DE USUARIO -->
+ <div class="tarjeta-seccion">
+  <div class="titulo-seccion">
+   <i class="fa-solid fa-user-plus"></i> Añadir Nuevo Usuario
+  </div>
+
+  <form id="formularioUsuario" onsubmit="guardarUsuario(event)">
+   <input type="hidden" id="idUsuario" value="">
+
+   <div class="cuadricula-3">
+    <div class="grupo-formulario">
+     <label for="nombresUsuario">Nombres *</label>
+     <input type="text" id="nombresUsuario" placeholder="Ej. Juan Carlos" required>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="apellidosUsuario">Apellidos *</label>
+     <input type="text" id="apellidosUsuario" placeholder="Ej. Pérez Gómez" required>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="correoUsuario">Correo / Usuario *</label>
+     <input type="email" id="correoUsuario" placeholder="Ej. usuario@gsp.com" required>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="oficinaUsuario">Oficina Asignada *</label>
+     <select id="oficinaUsuario" required>
+      <option value="">Seleccione una oficina</option>
+      <option value="1">San Angel</option>
+      <option value="2">Rio Bamba</option>
+      <option value="3">Toluca</option>
+      <option value="4">Pachuca</option>
+      <option value="5">Torreon</option>
+      <option value="6">Queretaro</option>
+      <option value="7">Baja California</option>
+     </select>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="rolUsuario">Rol / Privilegios de Acceso *</label>
+     <select id="rolUsuario" required>
+      <option value="administrador">Administrador (Acceso Total al sistema)</option>
+      <option value="gestor">Gestor (Acceso a licencias y vehículos)</option>
+      <option value="auxiliar">Auxiliar (Solicitudes y responsivas de vehículos)</option>
+      <option value="usuario">Usuario (Cuenta para solicitud de vehículo)</option>
+     </select>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="inputContrasena">Contraseña *</label>
+     <div class="contenedor-contrasena">
+      <input type="password" id="inputContrasena" placeholder="••••••••" required>
+      <i class="fa-solid fa-eye" id="iconoOjo" onclick="alternarVisibilidadContrasena()"></i>
+     </div>
+    </div>
+
+    <div class="grupo-formulario">
+     <label for="estadoUsuario">Estado de Acceso *</label>
+     <select id="estadoUsuario" required>
+      <option value="true">Activo (Permitir Acceso)</option>
+      <option value="false">Inactivo (Denegar Acceso)</option>
+     </select>
+    </div>
+   </div>
+
+   <button type="submit" class="boton boton-verde" id="btnEnviarFormulario" style="margin-top:6px;width:100%;">
+    <i class="fa-solid fa-floppy-disk"></i> Guardar Usuario
+   </button>
+  </form>
+ </div>
+
+ <!-- SECCIÓN TABLA Y FILTROS -->
+ <div class="tarjeta-seccion">
+  <div class="titulo-seccion">
+   <i class="fa-solid fa-users"></i> Usuarios Registrados
+  </div>
+
+  <!-- BARRA DE BÚSQUEDA Y SELECTOR DE OFICINAS -->
+  <div class="panel-filtros-usuarios">
+   <div class="caja-busqueda-usuarios">
+    <i class="fa-solid fa-magnifying-glass icono-izquierdo"></i>
+    <input type="text" id="inputBuscarUsuarios" placeholder="Buscar por nombre, apellidos, correo, rol o #ID...">
+   </div>
+
+   <div class="caja-busqueda-usuarios">
+    <i class="fa-solid fa-building icono-izquierdo"></i>
+    <select id="filtroOficinaUsuarios">
+     <option value="todas">TODAS LAS OFICINAS</option>
+     <option value="1">San Angel</option>
+     <option value="2">Rio Bamba</option>
+     <option value="3">Toluca</option>
+     <option value="4">Pachuca</option>
+     <option value="5">Torreon</option>
+     <option value="6">Queretaro</option>
+     <option value="7">Baja California</option>
+    </select>
+    <i class="fa-solid fa-chevron-down icono-derecho"></i>
+   </div>
+  </div>
+
+  <!-- RESUMEN DE USUARIOS CUANDO SE SELECCIONA UNA OFICINA -->
+  <div id="statsOficinaUsuarios"></div>
+
+  <div class="tabla-responsiva">
+   <table>
+    <thead>
+     <tr>
+      <th># ID</th>
+      <th>Nombre Completo</th>
+      <th>Correo Electrónico</th>
+      <th>Oficina</th>
+      <th>Rol / Permiso</th>
+      <th>Estado</th>
+      <th>Acciones Rápidas</th>
+     </tr>
+    </thead>
+    <tbody id="tbodyUsuarios"></tbody>
+   </table>
+  </div>
+ </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div class="modal-superposicion" id="modalFormulario">
+ <div class="modal-tarjeta">
+  <div class="modal-encabezado">
+   <h3 id="modalTitulo"><i class="fa-solid fa-user-pen"></i> Editar Usuario</h3>
+   <button class="modal-cerrar" id="btnCerrarModal"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  
+  <form id="formularioModal" onsubmit="guardarUsuarioModal(event)">
+   <input type="hidden" id="modalIdUsuario" value="">
+
+   <div class="grupo-formulario">
+    <label for="modalNombresUsuario">Nombres *</label>
+    <input type="text" id="modalNombresUsuario" placeholder="Ej. Juan Carlos" required>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalApellidosUsuario">Apellidos *</label>
+    <input type="text" id="modalApellidosUsuario" placeholder="Ej. Pérez Gómez" required>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalCorreoUsuario">Correo / Usuario *</label>
+    <input type="email" id="modalCorreoUsuario" placeholder="Ej. usuario@gsp.com" required>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalOficinaUsuario">Oficina Asignada *</label>
+    <select id="modalOficinaUsuario" required>
+     <option value="">Seleccione una oficina</option>
+     <option value="1">San Angel</option>
+     <option value="2">Rio Bamba</option>
+     <option value="3">Toluca</option>
+     <option value="4">Pachuca</option>
+     <option value="5">Torreon</option>
+     <option value="6">Queretaro</option>
+     <option value="7">Baja California</option>
+    </select>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalRolUsuario">Rol / Privilegios de Acceso *</label>
+    <select id="modalRolUsuario" required>
+     <option value="administrador">Administrador (Acceso Total al sistema)</option>
+     <option value="gestor">Gestor (Acceso a licencias y vehículos)</option>
+     <option value="auxiliar">Auxiliar (Solicitudes y responsivas de vehículos)</option>
+     <option value="usuario">Usuario (Cuenta para solicitud de vehículo)</option>
+    </select>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalInputContrasena">Contraseña *</label>
+    <div class="contenedor-contrasena">
+     <input type="password" id="modalInputContrasena" placeholder="••••••••" required>
+     <i class="fa-solid fa-eye" id="modalIconoOjo" onclick="alternarVisibilidadContrasenaModal()"></i>
+    </div>
+   </div>
+
+   <div class="grupo-formulario">
+    <label for="modalEstadoUsuario">Estado de Acceso *</label>
+    <select id="modalEstadoUsuario" required>
+     <option value="true">Activo (Permitir Acceso)</option>
+     <option value="false">Inactivo (Denegar Acceso)</option>
+    </select>
+   </div>
+
+   <div class="modal-acciones">
+    <button type="button" class="boton boton-cancelar" id="btnCancelarModal">Cancelar</button>
+    <button type="submit" class="boton boton-verde">
+     <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+    </button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script>
+let listaUsuarios = [];
+let cargandoUsuarios = false;
+let filtroOficinaActual = 'todas';
+const API_URL = 'http://localhost:3000/api/usuarios';
+
+// Catálogo de respaldo por si la API devuelve solo id_oficina y no nombre_oficina
+const CATALOGO_OFICINAS = {
+    '1': 'San Angel',
+    '2': 'Rio Bamba',
+    '3': 'Toluca',
+    '4': 'Pachuca',
+    '5': 'Torreon',
+    '6': 'Queretaro',
+    '7': 'Baja California'
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const modalFormulario = document.getElementById('modalFormulario');
+const btnCerrarModal = document.getElementById('btnCerrarModal');
+const btnCancelarModal = document.getElementById('btnCancelarModal');
+const inputBuscarUsuarios = document.getElementById('inputBuscarUsuarios');
+const filtroOficinaUsuarios = document.getElementById('filtroOficinaUsuarios');
+
+function obtenerNombreOficina(u) {
+    if (u.nombre_oficina) return u.nombre_oficina;
+    if (u.id_oficina && CATALOGO_OFICINAS[String(u.id_oficina)]) {
+        return CATALOGO_OFICINAS[String(u.id_oficina)];
+    }
+    return 'Sin Asignar';
+}
+
+function alternarVisibilidadContrasena() {
+    const entradaPass = document.getElementById('inputContrasena');
+    const iconoOjo = document.getElementById('iconoOjo');
+    if (entradaPass.type === 'password') {
+        entradaPass.type = 'text';
+        iconoOjo.className = 'fa-solid fa-eye-slash';
+    } else {
+        entradaPass.type = 'password';
+        iconoOjo.className = 'fa-solid fa-eye';
+    }
+}
+
+function alternarVisibilidadContrasenaModal() {
+    const entradaPass = document.getElementById('modalInputContrasena');
+    const iconoOjo = document.getElementById('modalIconoOjo');
+    if (entradaPass.type === 'password') {
+        entradaPass.type = 'text';
+        iconoOjo.className = 'fa-solid fa-eye-slash';
+    } else {
+        entradaPass.type = 'password';
+        iconoOjo.className = 'fa-solid fa-eye';
+    }
+}
+
+async function cargarUsuarios() {
+    if (cargandoUsuarios) return;
+    cargandoUsuarios = true;
+    try {
+        const respuesta = await fetch(API_URL);
+        listaUsuarios = await respuesta.json();
+        renderizarUsuarios();
+    } catch (error) {
+        console.error('Error al cargar usuarios:', error);
+    } finally {
+        cargandoUsuarios = false;
+    }
+}
+
+function renderStatsOficina() {
+    const box = document.getElementById('statsOficinaUsuarios');
+    if (filtroOficinaActual === 'todas') {
+        box.style.display = 'none';
+        return;
+    }
+    const nombreOficina = filtroOficinaUsuarios.selectedOptions[0].textContent;
+    const usuariosEnOficina = listaUsuarios.filter(u => String(u.id_oficina) === String(filtroOficinaActual));
+    const activos = usuariosEnOficina.filter(u => u.estatus).length;
+    const inactivos = usuariosEnOficina.length - activos;
+
+    box.style.display = 'flex';
+    box.innerHTML = `
+        <div class="stat-oficina"><span>Total en ${esc(nombreOficina)}</span><b>${usuariosEnOficina.length}</b></div>
+        <div class="stat-oficina verde"><span>Activos</span><b>${activos}</b></div>
+        ${inactivos ? `<div class="stat-oficina gris"><span>Inactivos</span><b>${inactivos}</b></div>` : ''}
+    `;
+}
+
+function renderizarUsuarios() {
+    const tbody = document.getElementById('tbodyUsuarios');
+    tbody.innerHTML = '';
+
+    const textoBusqueda = inputBuscarUsuarios.value.toLowerCase().trim();
+
+    const usuariosFiltrados = listaUsuarios.filter(u => {
+        const nombreOficina = obtenerNombreOficina(u);
+        const coincideTexto = `#${u.id} ${u.nombres || ''} ${u.apellidos || ''} ${u.correo || ''} ${u.rol || ''} ${nombreOficina}`
+            .toLowerCase()
+            .includes(textoBusqueda);
+        const coincideOficina = filtroOficinaActual === 'todas' || String(u.id_oficina) === String(filtroOficinaActual);
+        return coincideTexto && coincideOficina;
+    });
+
+    renderStatsOficina();
+
+    if (usuariosFiltrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--texto-atenuado); padding: 20px;">No se encontraron usuarios con los filtros aplicados.</td></tr>`;
+        return;
+    }
+
+    usuariosFiltrados.forEach(u => {
+        const textoRol = u.rol ? u.rol.charAt(0).toUpperCase() + u.rol.slice(1) : 'Sin Rol';
+        const nombreOficina = obtenerNombreOficina(u);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>#${u.id}</strong></td>
+            <td><strong>${esc(u.nombres || '')} ${esc(u.apellidos || '')}</strong></td>
+            <td>${esc(u.correo)}</td>
+            <td>
+                <span class="insignia-oficina">
+                    <i class="fa-solid fa-location-dot"></i> ${esc(nombreOficina)}
+                </span>
+            </td>
+            <td><span style="font-weight:700; color:var(--gsp-navy);">${esc(textoRol)}</span></td>
+            <td>
+                <span class="insignia-estado ${u.estatus ? 'insignia-activo' : 'insignia-inactivo'}">
+                    ${u.estatus ? 'Activo' : 'Inactivo'}
+                </span>
+            </td>
+            <td>
+                <div class="acciones-rapidas">
+                    <button class="boton-accion-mini boton-editar-mini" onclick="editarUsuario(${u.id})" title="Editar">
+                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                    </button>
+                    <i class="fa-solid fa-trash-can boton-eliminar-mini" onclick="eliminarUsuario(${u.id})" title="Eliminar"></i>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+inputBuscarUsuarios.addEventListener('input', renderizarUsuarios);
+filtroOficinaUsuarios.addEventListener('change', e => {
+    filtroOficinaActual = e.target.value;
+    renderizarUsuarios();
+});
+
+async function guardarUsuario(e) {
+    e.preventDefault();
+    
+    const cargaUtil = {
+        nombres: document.getElementById('nombresUsuario').value.trim(),
+        apellidos: document.getElementById('apellidosUsuario').value.trim(),
+        correo: document.getElementById('correoUsuario').value.trim(),
+        id_oficina: document.getElementById('oficinaUsuario').value,
+        contraseña: document.getElementById('inputContrasena').value,
+        rol: document.getElementById('rolUsuario').value,
+        estatus: document.getElementById('estadoUsuario').value === 'true'
+    };
+
+    try {
+        const respuesta = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cargaUtil)
+        });
+
+        if (respuesta.ok) {
+            document.getElementById('formularioUsuario').reset();
+            cargarUsuarios(); 
+        } else {
+            const datosError = await respuesta.json();
+            alert(`Error al guardar: ${datosError.error || 'Desconocido'}`);
+        }
+    } catch (error) {
+        console.error('Error de red:', error);
+        alert('No se pudo conectar con el servidor backend.');
+    }
+}
+
+function editarUsuario(id) {
+    const u = listaUsuarios.find(usuario => usuario.id == id);
+    if (u) {
+        document.getElementById('modalIdUsuario').value = u.id;
+        document.getElementById('modalNombresUsuario').value = u.nombres || '';
+        document.getElementById('modalApellidosUsuario').value = u.apellidos || '';
+        document.getElementById('modalCorreoUsuario').value = u.correo || '';
+        document.getElementById('modalOficinaUsuario').value = u.id_oficina || '';
+        document.getElementById('modalRolUsuario').value = u.rol || 'administrador';
+
+        const modalPassInput = document.getElementById('modalInputContrasena');
+        const modalOjoIcon = document.getElementById('modalIconoOjo');
+        modalPassInput.value = u.contraseña || '';
+        modalPassInput.type = 'password';
+        modalOjoIcon.className = 'fa-solid fa-eye';
+
+        document.getElementById('modalEstadoUsuario').value = u.estatus ? 'true' : 'false';
+
+        modalFormulario.classList.add('activo');
+    }
+}
+
+function cerrarModal() {
+    modalFormulario.classList.remove('activo');
+}
+
+btnCerrarModal.addEventListener('click', cerrarModal);
+btnCancelarModal.addEventListener('click', cerrarModal);
+
+async function guardarUsuarioModal(e) {
+    e.preventDefault();
+
+    const id = document.getElementById('modalIdUsuario').value;
+    const cargaUtil = {
+        nombres: document.getElementById('modalNombresUsuario').value.trim(),
+        apellidos: document.getElementById('modalApellidosUsuario').value.trim(),
+        correo: document.getElementById('modalCorreoUsuario').value.trim(),
+        id_oficina: document.getElementById('modalOficinaUsuario').value,
+        contraseña: document.getElementById('modalInputContrasena').value,
+        rol: document.getElementById('modalRolUsuario').value,
+        estatus: document.getElementById('modalEstadoUsuario').value === 'true'
+    };
+
+    try {
+        const respuesta = await fetch(`${API_URL}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cargaUtil)
+        });
+
+        if (respuesta.ok) {
+            cerrarModal();
+            cargarUsuarios();
+        } else {
+            const datosError = await respuesta.json();
+            alert(`Error al actualizar: ${datosError.error || 'Desconocido'}`);
+        }
+    } catch (error) {
+        console.error('Error de red:', error);
+        alert('No se pudo conectar con el servidor backend.');
+    }
+}
+
+async function eliminarUsuario(id) {
+    if (confirm('¿Estás seguro de eliminar este usuario del sistema de forma permanente?')) {
+        try {
+            const respuesta = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            if (respuesta.ok) {
+                cargarUsuarios(); 
+            } else {
+                alert('Error al intentar eliminar el usuario.');
+            }
+        } catch (error) {
+            console.error('Error al eliminar:', error);
+        }
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    cargarUsuarios();
+    setInterval(() => {
+        if (!document.hidden && !modalFormulario.classList.contains('activo')) {
+            cargarUsuarios();
+        }
+    }, 10000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) cargarUsuarios();
+    });
+});
+</script>
+</body>
+</html>

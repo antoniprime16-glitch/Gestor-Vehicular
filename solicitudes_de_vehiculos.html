@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSP | Bandeja de Solicitudes Pendientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --gsp-navy:#1e3a8a;
+  --gsp-navy-deep:#0f172a;
+  --gsp-slate-header:#1e293b;
+  --gsp-blue:#2563eb;
+  --gsp-accent:#3b82f6;
+
+  --canvas-bg:#dbe4f0;
+  --surface-card:#f8fafc;
+  --surface-elevated:#f1f5f9;
+  --border-subtle:#cbd5e1;
+  --border-strong:#94a3b8;
+
+  --texto-principal:#0f172a;
+  --texto-secundario:#334155;
+  --texto-atenuado:#64748b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  min-height:100%;
+  background-color:var(--canvas-bg);
+  color:var(--texto-principal);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  position:relative;
+  background-image:
+    linear-gradient(135deg, rgba(226, 232, 240, 0.92) 0%, rgba(203, 213, 225, 0.90) 100%),
+    url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+
+.barra-navegacion-superior{
+  position:sticky;
+  top:0;
+  z-index:100;
+  width:100%;
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:linear-gradient(90deg, var(--gsp-navy-deep) 0%, var(--gsp-navy) 100%);
+  padding:12px 32px;
+  border-bottom:1px solid rgba(148, 163, 184, 0.25);
+  box-shadow:0 4px 18px rgba(15, 23, 42, 0.16);
+}
+.encabezado-izquierdo{display:flex;align-items:center;gap:14px}
+.gsp-logo-principal{
+  width:40px;
+  height:40px;
+  border-radius:9px;
+  background:var(--surface-card);
+  padding:3px;
+  object-fit:contain;
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.25);
+  flex-shrink:0;
+}
+.titulo-encabezado-principal{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:1.12rem;
+  font-weight:800;
+  color:#f8fafc;
+  letter-spacing:-0.01em;
+  line-height:1.2;
+}
+.subtitulo-encabezado-principal{
+  margin-top:2px;
+  color:#93c5fd;
+  font-size:.72rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+.contenedor{
+  position:relative;
+  z-index:3;
+  width:calc(100% - 56px);
+  max-width:1680px;
+  margin:24px auto;
+  background:var(--surface-card);
+  padding:26px 28px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(15, 23, 42, 0.07);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+}
+
+.panel-controles{
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--gsp-navy);
+  border-radius:12px;
+  padding:18px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:22px;
+}
+
+.caja-busqueda-solicitudes{position:relative;flex:1;width:100%}
+.caja-busqueda-solicitudes input{
+  width:100%;
+  padding:10px 14px 10px 38px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  outline:none;
+  transition:all .2s ease;
+}
+.caja-busqueda-solicitudes input::placeholder{color:#94a3b8;font-weight:400}
+.caja-busqueda-solicitudes input:focus{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.caja-busqueda-solicitudes i{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--texto-atenuado);
+  font-size:.85rem;
+}
+
+.tabla-responsive{
+  width:100%;
+  overflow-x:auto;
+  background:var(--surface-elevated);
+  border-radius:10px;
+  border:1px solid var(--border-subtle);
+}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.82rem;min-width:1320px}
+th{
+  background:var(--gsp-slate-header);
+  color:#f1f5f9;
+  padding:12px 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  font-size:.71rem;
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--border-subtle);
+  vertical-align:middle;
+  font-weight:500;
+  color:var(--texto-secundario);
+  background:var(--surface-card);
+}
+tbody tr:nth-child(even) td{
+  background:var(--surface-elevated);
+}
+td strong{color:var(--texto-principal);font-weight:600}
+tbody tr:hover td{background:#e0e7ff !important}
+
+select{
+  width:100%;
+  max-width:305px;
+  padding:8px 34px 8px 11px;
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-family:'Inter',sans-serif;
+  font-size:.81rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  cursor:pointer;
+  outline:none;
+  appearance:none;
+  background-image:url('data:image/svg+xml;utf8,<svg fill="%231e3a8a" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  transition:all .2s ease;
+}
+select:focus{
+  border-color:var(--gsp-blue);
+  background-color:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+select.select-en-uso{
+  border-color:#d97706;
+  background-color:#fffbeb;
+}
+
+.aviso-reserva-cola{
+  display:none;
+  margin-top:6px;
+  padding:6px 9px;
+  border-radius:7px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  color:#1e3a8a;
+  font-size:.73rem;
+  font-weight:600;
+  line-height:1.35;
+  max-width:305px;
+}
+.aviso-reserva-cola.visible{display:block}
+
+.grupo-acciones{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.boton-aprobar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 12px;
+  border:none;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.73rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  color:#f8fafc;
+  background:var(--gsp-navy);
+  box-shadow:0 3px 10px rgba(30, 58, 138, 0.22);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton-aprobar:hover:not(:disabled){
+  background:var(--gsp-blue);
+  transform:translateY(-1px);
+}
+.boton-aprobar.modo-espera{
+  background:#0369a1;
+}
+.boton-aprobar.modo-espera:hover:not(:disabled){
+  background:#0284c7;
+}
+.boton-aprobar:disabled{opacity:.6;cursor:wait}
+
+.boton-denegar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 12px;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.73rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  background:#ffe4e6;
+  color:#be123c;
+  border:1px solid #fecdd3;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton-denegar:hover{
+  background:#e11d48;
+  color:#ffffff;
+  border-color:#e11d48;
+  transform:translateY(-1px);
+}
+
+.boton-editar-vehiculo{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin-top:4px;
+  padding:5px 10px;
+  border-radius:7px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.69rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  background:#fef3c7;
+  color:#b45309;
+  border:1px solid #fde68a;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton-editar-vehiculo:hover{
+  background:#d97706;
+  color:#ffffff;
+  border-color:#d97706;
+  transform:translateY(-1px);
+}
+
+.insignia{
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.7rem;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+  letter-spacing:.02em;
+  background:#fef3c7;
+  color:#b45309;
+  border:1px solid #fde68a;
+}
+.insignia-aprobada{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
+.insignia-denegada{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+.insignia-espera{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+
+.lista-viaticos{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  align-items:flex-start;
+  min-width:135px;
+}
+.insignia-viatico{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.72rem;
+  font-weight:700;
+  background:#eef2ff;
+  color:var(--gsp-navy);
+  border:1px solid #c7d2fe;
+  white-space:nowrap;
+}
+.insignia-viatico.sin-viaticos{
+  background:var(--surface-elevated);
+  color:var(--texto-atenuado);
+  border-color:var(--border-subtle);
+  font-weight:600;
+}
+
+.nota-espera-estado{
+  font-size:.73rem;
+  color:#0369a1;
+  margin-top:5px;
+  font-weight:600;
+  line-height:1.35;
+  max-width:210px;
+}
+
+.insignia-dias{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:#e0e7ff;
+  color:var(--gsp-navy);
+  border:1px solid #c7d2fe;
+  padding:3px 8px;
+  border-radius:6px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.7rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  margin-bottom:5px;
+}
+.detalle-periodo{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  font-size:.76rem;
+  line-height:1.35;
+  color:var(--texto-secundario);
+  min-width:230px;
+}
+.detalle-periodo .fila-fecha{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+}
+.detalle-periodo .fila-fecha i{
+  margin-top:2px;
+  font-size:.72rem;
+}
+
+.insignia-folio{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:.77rem;
+  background:var(--surface-elevated);
+  color:var(--gsp-navy);
+  padding:4px 8px;
+  border-radius:6px;
+  border:1px solid var(--border-subtle);
+  display:inline-block;
+}
+
+.info-vehiculo-asignado{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.info-vehiculo-asignado strong{color:var(--gsp-navy);font-size:.84rem;font-weight:700}
+.info-vehiculo-asignado small{color:var(--texto-atenuado);font-size:.75rem;font-weight:600}
+
+/* Modales Armonizados */
+.modal-superposicion{
+  position:fixed;
+  inset:0;
+  background:rgba(15, 23, 42, 0.65);
+  backdrop-filter:blur(3px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+  padding:16px;
+}
+.modal-superposicion.activo{opacity:1;pointer-events:all}
+.modal-tarjeta{
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid #e11d48;
+  width:100%;
+  max-width:540px;
+  border-radius:14px;
+  padding:26px 28px;
+  box-shadow:0 22px 45px -12px rgba(15, 23, 42, 0.35);
+  transform:translateY(-12px);
+  transition:transform .25s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-tarjeta.editar{border-top-color:var(--gsp-navy)}
+.modal-superposicion.activo .modal-tarjeta{transform:translateY(0)}
+.modal-encabezado{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--border-subtle);
+  padding-bottom:12px;
+}
+.modal-encabezado h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:#be123c;
+  font-size:1.02rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.modal-tarjeta.editar .modal-encabezado h3{color:var(--gsp-navy)}
+.modal-cerrar{
+  background:none;
+  border:none;
+  font-size:1.25rem;
+  cursor:pointer;
+  color:var(--texto-atenuado);
+}
+.modal-cerrar:hover{color:#e11d48}
+
+.resumen-vehiculo-actual{
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid #d97706;
+  border-radius:8px;
+  padding:11px 14px;
+  margin-bottom:16px;
+  font-size:.82rem;
+  color:var(--texto-secundario);
+}
+.resumen-vehiculo-actual strong{color:var(--texto-principal)}
+
+.grupo-formulario{margin-bottom:15px}
+.grupo-formulario label{
+  display:block;
+  font-size:.77rem;
+  font-weight:600;
+  margin-bottom:5px;
+  color:var(--texto-secundario);
+}
+.grupo-formulario textarea,.grupo-formulario select{
+  width:100%;
+  max-width:100%;
+  padding:9px 13px;
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  outline:none;
+  font-family:'Inter',sans-serif;
+  font-size:.86rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  transition:all .2s ease;
+}
+.grupo-formulario textarea{resize:vertical}
+.grupo-formulario textarea:focus{
+  border-color:#e11d48;
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(225, 29, 72, 0.14);
+}
+.grupo-formulario select:focus{
+  border-color:var(--gsp-blue);
+  background-color:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.modal-acciones{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.boton-cancelar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:9px 16px;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.78rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  background:var(--surface-elevated);
+  color:var(--texto-secundario);
+  border:1px solid var(--border-subtle);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.boton-cancelar:hover{background:#e2e8f0;color:var(--texto-principal)}
+
+footer{
+  margin-top:auto;
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:12px 32px;
+  font-size:.74rem;
+  font-weight:500;
+  color:var(--texto-secundario);
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-elevated);
+}
+
+@media(max-width:992px){
+  .contenedor{width:calc(100% - 32px);padding:20px}
+}
+@media(max-width:768px){
+  .barra-navegacion-superior{flex-direction:column;text-align:center;gap:10px;padding:14px 18px}
+  .encabezado-izquierdo{flex-direction:column;gap:8px}
+  .contenedor{width:calc(100% - 20px);margin:16px auto;padding:16px}
+  .panel-controles{flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+  .grupo-acciones{flex-direction:column;align-items:stretch}
+  .boton-aprobar,.boton-denegar{width:100%;justify-content:center}
+  select{max-width:100%}
+  .modal-tarjeta{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-navegacion-superior">
+ <div class="encabezado-izquierdo">
+  <div>
+   <h1 class="titulo-encabezado-principal">Bandeja de Solicitudes Pendientes</h1>
+   <h4 class="subtitulo-encabezado-principal">GSP Global Services Providers &middot; Revisión, Asignación de Vehículos y Aprobación</h4>
+  </div>
+ </div>
+</div>
+
+<div class="contenedor">
+ <div class="panel-controles">
+  <div class="caja-busqueda-solicitudes">
+   <i class="fa-solid fa-magnifying-glass"></i>
+   <input type="text" id="inputBuscarSolicitud" placeholder="Buscar por Solicitante, ID Proyecto, Tipo de Vehículo, Viáticos, Estado o Destino...">
+  </div>
+ </div>
+
+ <div class="tabla-responsive">
+  <table>
+   <thead>
+    <tr>
+     <th># ID</th>
+     <th>Solicitante</th>
+     <th>Proyecto / Destino</th>
+     <th>Vehículo Requerido</th>
+     <th>Duración / Periodo Solicitado</th>
+     <th>Viáticos</th>
+     <th>Asignación de Vehículo</th>
+     <th>Estado de la Solicitud</th>
+     <th>Folio / Acción</th>
+    </tr>
+   </thead>
+   <tbody id="tablaAdmin"></tbody>
+  </table>
+ </div>
+</div>
+
+<!-- MODAL PARA DENEGAR SOLICITUD -->
+<div class="modal-superposicion" id="modalDenegar">
+ <div class="modal-tarjeta">
+  <div class="modal-encabezado">
+   <h3><i class="fa-solid fa-ban"></i> Denegar Solicitud</h3>
+   <button class="modal-cerrar" onclick="cerrarModalDenegar()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <input type="hidden" id="denegarSolicitudId" value="">
+  <div class="grupo-formulario">
+   <label for="comentarioDenegacion">Motivo / Comentarios del Rechazo (Opcional):</label>
+   <textarea id="comentarioDenegacion" rows="4" placeholder="Ej. No hay unidades disponibles para esa fecha / Mantenimiento general..."></textarea>
+  </div>
+  <div class="modal-acciones">
+   <button type="button" class="boton-cancelar" onclick="cerrarModalDenegar()">Cancelar</button>
+   <button type="button" class="boton-denegar" onclick="confirmarDenegacion()"><i class="fa-solid fa-xmark"></i> Confirmar Denegación</button>
+  </div>
+ </div>
+</div>
+
+<!-- MODAL PARA CAMBIAR VEHÍCULO ASIGNADO -->
+<div class="modal-superposicion" id="modalCambiarVehiculo">
+ <div class="modal-tarjeta editar">
+  <div class="modal-encabezado">
+   <h3><i class="fa-solid fa-car-side"></i> Cambiar Vehículo Asignado</h3>
+   <button class="modal-cerrar" onclick="cerrarModalCambiarVehiculo()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <input type="hidden" id="cambiarVehiculoSolicitudId" value="">
+  <div class="resumen-vehiculo-actual" id="infoVehiculoActualModal"></div>
+  <div class="grupo-formulario">
+   <label for="selectNuevoVehiculoModal">Seleccionar Nuevo Vehículo *</label>
+   <select id="selectNuevoVehiculoModal">
+    <option value="">-- Seleccionar Auto BD --</option>
+   </select>
+  </div>
+  <div class="modal-acciones">
+   <button type="button" class="boton-cancelar" onclick="cerrarModalCambiarVehiculo()">Cancelar</button>
+   <button type="button" class="boton-aprobar" id="btnConfirmarCambioVehiculo" onclick="confirmarCambioVehiculo()"><i class="fa-solid fa-rotate"></i> Guardar Cambio</button>
+  </div>
+ </div>
+</div>
+
+
+<script>
+const API_SOLICITUDES = 'http://localhost:3000/api/solicitudes';
+const API_VEHICULOS_DISPONIBLES = 'http://localhost:3000/api/vehiculos-disponibles';
+
+let listaSolicitudesGlobal = [];
+let listaVehiculosGlobal = [];
+let cargandoBandeja = false;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function notificarDashboard() {
+    try {
+        if (window.parent && typeof window.parent.cargarDashboard === 'function') {
+            window.parent.cargarDashboard();
+        }
+    } catch (e) {}
+}
+
+function parsearFechaLocal(valor) {
+    if (!valor) return null;
+    const str = String(valor).trim();
+    const soloFecha = str.includes('T') ? str.split('T')[0] : str.split(' ')[0];
+    const partes = soloFecha.split('-');
+    if (partes.length === 3) {
+        const d = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+        return isNaN(d.getTime()) ? null : d;
+    }
+    const d = new Date(str);
+    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function formatearFechaLargaES(fechaObj) {
+    if (!fechaObj) return '';
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    return `${dias[fechaObj.getDay()]} ${fechaObj.getDate()} de ${meses[fechaObj.getMonth()]} de ${fechaObj.getFullYear()}`;
+}
+
+function formatearHora12(horaRaw) {
+    if (!horaRaw) return '';
+    const str = String(horaRaw).trim();
+    if (/am|pm/i.test(str)) return str;
+    const match = str.match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return str;
+    let h = parseInt(match[1], 10);
+    const min = match[2];
+    const sufijo = h >= 12 ? 'pm' : 'am';
+    h = h % 12 || 12;
+    return `${h}:${min} ${sufijo}`;
+}
+
+function renderPeriodoSolicitud(sol) {
+    const fSalida = parsearFechaLocal(sol.fecha_salida);
+    const fRegreso = parsearFechaLocal(sol.fecha_llegada);
+    const horaSalida = formatearHora12(sol.hora_salida || '');
+    const horaRegreso = formatearHora12(sol.hora_llegada || '');
+
+    if (!fSalida && !fRegreso) {
+        return `<span style="color:var(--texto-atenuado);font-size:.77rem;">Periodo no especificado</span>`;
+    }
+
+    let dias = 1;
+    if (fSalida && fRegreso) {
+        const diff = Math.round((fRegreso - fSalida) / 86400000);
+        dias = diff >= 0 ? (diff === 0 ? 1 : diff) : 1;
+    }
+
+    const textoDias = `${dias} ${dias === 1 ? 'día' : 'días'}`;
+    const txtInicio = fSalida
+        ? `${formatearFechaLargaES(fSalida)}${horaSalida ? ` a las <strong>${esc(horaSalida)}</strong>` : ''}`
+        : 'Sin fecha de salida';
+    const txtFin = fRegreso
+        ? `${formatearFechaLargaES(fRegreso)}${horaRegreso ? ` (${esc(horaRegreso)})` : ''}`
+        : 'Pendiente por definir';
+
+    return `
+        <div class="detalle-periodo">
+            <div><span class="insignia-dias"><i class="fa-solid fa-calendar-days"></i> ${textoDias}</span></div>
+            <div class="fila-fecha"><i class="fa-solid fa-arrow-right-from-bracket" style="color:var(--gsp-blue);"></i><span><strong>Sale:</strong> ${txtInicio}</span></div>
+            <div class="fila-fecha"><i class="fa-solid fa-flag-checkered" style="color:#059669;"></i><span><strong>Llega:</strong> ${txtFin}</span></div>
+        </div>
+    `;
+}
+
+function detectarViaticos(sol) {
+    const textoCompleto = [
+        sol.equipamiento,
+        sol.comentario_rechazo,
+        sol.observaciones,
+        sol.viaticos,
+        sol.actividad
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    const detectados = [];
+
+    if (/gasolina|combustible|vale\s*de\s*gas|carga\s*de\s*gas/.test(textoCompleto)) {
+        detectados.push({ etiqueta: 'Gasolina', icono: 'fa-solid fa-gas-pump' });
+    }
+    if (/\btag\b|caseta|peaje|telepeaje|iave/.test(textoCompleto)) {
+        detectados.push({ etiqueta: 'TAG / Casetas', icono: 'fa-solid fa-road' });
+    }
+
+    return detectados;
+}
+
+function renderViaticos(sol) {
+    const viaticos = detectarViaticos(sol);
+
+    if (viaticos.length === 0) {
+        return `<span class="insignia-viatico sin-viaticos">Sin viáticos</span>`;
+    }
+
+    return `
+        <div class="lista-viaticos">
+            ${viaticos.map(v => `
+                <span class="insignia-viatico"><i class="${v.icono}"></i> ${esc(v.etiqueta)}</span>
+            `).join('')}
+        </div>
+    `;
+}
+
+function construirOpcionesVehiculos(vehiculosOficina, placeholder) {
+    const libres = vehiculosOficina.filter(v => !v.en_uso && !(v.en_espera_count > 0));
+    const ocupados = vehiculosOficina.filter(v => v.en_uso || (v.en_espera_count > 0));
+
+    let html = `<option value="">${esc(placeholder)}</option>`;
+
+    if (libres.length > 0) {
+        html += `<optgroup label="Disponibles ahora">`;
+        html += libres.map(v => `
+            <option value="${v.id}" data-en-uso="0">
+                ${esc(v.marca)} ${esc(v.submarca)} · Año ${esc(v.modelo || 'N/A')} · Placa ${esc(v.placa || v.serie)}
+            </option>
+        `).join('');
+        html += `</optgroup>`;
+    }
+
+    if (ocupados.length > 0) {
+        html += `<optgroup label="En uso (reservar en espera)">`;
+        html += ocupados.map(v => {
+            const colaTxt = v.en_espera_count > 0 ? ` · ${v.en_espera_count} en cola` : '';
+            return `
+                <option value="${v.id}" data-en-uso="1" data-usuario="${esc(v.usuario_actual || '')}">
+                    [EN USO${colaTxt}] ${esc(v.marca)} ${esc(v.submarca)} · Placa ${esc(v.placa || v.serie)}
+                </option>
+            `;
+        }).join('');
+        html += `</optgroup>`;
+    }
+
+    return html;
+}
+
+function alCambiarSelectVehiculo(idSolicitud) {
+    const sel = document.getElementById(`selectVehiculo_${idSolicitud}`);
+    const aviso = document.getElementById(`avisoCola_${idSolicitud}`);
+    const btnAprobar = document.getElementById(`btnAprobar_${idSolicitud}`);
+    if (!sel) return;
+
+    const opt = sel.options[sel.selectedIndex];
+    const esEnUso = opt && opt.dataset && opt.dataset.enUso === '1';
+
+    if (esEnUso) {
+        sel.classList.add('select-en-uso');
+        if (aviso) {
+            const usuarioActual = opt.dataset.usuario ? ` (lo usa ${esc(opt.dataset.usuario)})` : '';
+            aviso.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Unidad en uso${usuarioActual}. Quedará <strong>en espera</strong> y se aprobará al liberarse.`;
+            aviso.classList.add('visible');
+        }
+        if (btnAprobar) {
+            btnAprobar.classList.add('modo-espera');
+            btnAprobar.innerHTML = `<i class="fa-solid fa-clock"></i> Reservar en espera`;
+        }
+    } else {
+        sel.classList.remove('select-en-uso');
+        if (aviso) {
+            aviso.innerHTML = '';
+            aviso.classList.remove('visible');
+        }
+        if (btnAprobar) {
+            btnAprobar.classList.remove('modo-espera');
+            btnAprobar.innerHTML = `<i class="fa-solid fa-check"></i> Aprobar`;
+        }
+    }
+}
+
+function filtrarSolicitudes(lista, textoBusqueda) {
+    const filtro = textoBusqueda.toLowerCase().trim();
+    if (!filtro) return lista;
+
+    return lista.filter(sol =>
+        (sol.solicitante && sol.solicitante.toLowerCase().includes(filtro)) ||
+        (sol.id_proyecto && sol.id_proyecto.toLowerCase().includes(filtro)) ||
+        (sol.tipo_vehiculo && sol.tipo_vehiculo.toLowerCase().includes(filtro)) ||
+        (sol.equipamiento && sol.equipamiento.toLowerCase().includes(filtro)) ||
+        (sol.estado && sol.estado.toLowerCase().includes(filtro)) ||
+        (sol.direccion_destino && sol.direccion_destino.toLowerCase().includes(filtro)) ||
+        detectarViaticos(sol).some(v => v.etiqueta.toLowerCase().includes(filtro))
+    );
+}
+
+async function cargarBandejaAdmin(isAutoRefresh = false) {
+    if (cargandoBandeja) return;
+    cargandoBandeja = true;
+    const tbody = document.getElementById('tablaAdmin');
+    
+    const textoBusqueda = document.getElementById('inputBuscarSolicitud').value;
+    const seleccionesActuales = {};
+    document.querySelectorAll('select[id^="selectVehiculo_"]').forEach(sel => {
+        if (sel.value) seleccionesActuales[sel.id] = sel.value;
+    });
+
+    try {
+        if (!isAutoRefresh) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--gsp-blue);">Cargando solicitudes y vehículos...</td></tr>`;
+        }
+
+        const [resVeh, resSol] = await Promise.all([
+            fetch(API_VEHICULOS_DISPONIBLES),
+            fetch(API_SOLICITUDES)
+        ]);
+        listaVehiculosGlobal = await resVeh.json();
+        listaSolicitudesGlobal = await resSol.json();
+
+        const filtradas = filtrarSolicitudes(listaSolicitudesGlobal, textoBusqueda);
+        renderizarTablaSolicitudes(filtradas, seleccionesActuales);
+
+    } catch (err) {
+        console.error('Error al conectar con la API:', err);
+        if (!isAutoRefresh) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#be123c;">Error al cargar datos desde el servidor Node.js. Asegúrate de que el backend esté activo.</td></tr>`;
+        }
+    } finally {
+        cargandoBandeja = false;
+    }
+}
+
+function renderizarTablaSolicitudes(lista, seleccionesPrevias) {
+    const tbody = document.getElementById('tablaAdmin');
+
+    if (seleccionesPrevias === undefined) {
+        seleccionesPrevias = {};
+        document.querySelectorAll('select[id^="selectVehiculo_"]').forEach(sel => {
+            if (sel.value) seleccionesPrevias[sel.id] = sel.value;
+        });
+    }
+
+    tbody.innerHTML = '';
+
+    if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--texto-atenuado);">No se encontraron solicitudes registradas en la base de datos.</td></tr>`;
+        return;
+    }
+
+    lista.forEach(sol => {
+        const tr = document.createElement('tr');
+
+        let claseInsignia = '';
+        let iconoEstado = '';
+        if (sol.estado === 'Aprobada' || sol.estado === 'Finalizada') {
+            claseInsignia = 'insignia-aprobada';
+        } else if (sol.estado === 'Denegada' || sol.estado === 'Rechazada') {
+            claseInsignia = 'insignia-denegada';
+        } else if (sol.estado === 'En espera') {
+            claseInsignia = 'insignia-espera';
+            iconoEstado = '<i class="fa-solid fa-hourglass-half"></i> ';
+        }
+
+        let celdaVehiculo;
+        if (sol.estado === 'Pendiente') {
+            const selectId = `selectVehiculo_${sol.id_solicitud}`;
+
+            const vehiculosDeOficina = listaVehiculosGlobal.filter(v => {
+                if (!sol.id_oficina) return true;
+                return String(v.id_oficina) === String(sol.id_oficina);
+            });
+
+            const placeholder = vehiculosDeOficina.length === 0
+                ? '-- Sin vehículos registrados en esta oficina --'
+                : '-- Seleccionar Auto BD --';
+
+            celdaVehiculo = `
+                <select id="${selectId}" onchange="alCambiarSelectVehiculo(${sol.id_solicitud})">
+                    ${construirOpcionesVehiculos(vehiculosDeOficina, placeholder)}
+                </select>
+                <div id="avisoCola_${sol.id_solicitud}" class="aviso-reserva-cola"></div>
+            `;
+        } else {
+            const desc = ((sol.marca_vehiculo || '') + ' ' + (sol.submarca_vehiculo || '')).trim() || 'Vehículo asignado';
+            const puedeEditar = sol.estado === 'Aprobada' || sol.estado === 'En espera';
+            const botonEditar = puedeEditar
+                ? `<button type="button" class="boton-editar-vehiculo" onclick="abrirModalCambiarVehiculo(${sol.id_solicitud})" title="Cambiar vehículo asignado">
+                     <i class="fa-solid fa-pen-to-square"></i> Cambiar vehículo
+                   </button>`
+                : '';
+
+            celdaVehiculo = `
+                <div class="info-vehiculo-asignado">
+                    <strong>${esc(desc)}</strong>
+                    <span class="insignia-folio">${esc(sol.placa_vehiculo_asignado || 'N/A')}</span>
+                    <small>Año: ${esc(sol.modelo_vehiculo || 'N/A')}</small>
+                    ${botonEditar}
+                </div>
+            `;
+        }
+
+        let celdaFolio;
+        if (sol.estado === 'Pendiente') {
+            celdaFolio = `
+                <div class="grupo-acciones">
+                    <button id="btnAprobar_${sol.id_solicitud}" class="boton-aprobar" onclick="aprobarSolicitud(${sol.id_solicitud})">
+                        <i class="fa-solid fa-check"></i> Aprobar
+                    </button>
+                    <button class="boton-denegar" onclick="abrirModalDenegar(${sol.id_solicitud})">
+                        <i class="fa-solid fa-xmark"></i> Denegar
+                    </button>
+                </div>
+            `;
+        } else if (sol.estado === 'En espera') {
+            celdaFolio = `
+                <div class="grupo-acciones" style="flex-direction:column;align-items:flex-start;">
+                    <small style="color:#0369a1;font-weight:700;"><i class="fa-solid fa-clock"></i> En espera de liberación</small>
+                    <button class="boton-denegar" style="padding:5px 10px;font-size:.69rem;" onclick="abrirModalDenegar(${sol.id_solicitud})">
+                        <i class="fa-solid fa-xmark"></i> Cancelar / Denegar
+                    </button>
+                </div>
+            `;
+        } else if (['Aprobada', 'Finalizada'].includes(sol.estado)) {
+            celdaFolio = `<small>Folio: <strong class="insignia-folio">${esc(sol.folio || 'N/A')}</strong></small>`;
+        } else {
+            celdaFolio = `<small style="color:var(--texto-atenuado);">Sin Folio</small>`;
+        }
+
+        const notaEspera = sol.estado === 'En espera'
+            ? `<div class="nota-espera-estado">Se aprobará automáticamente cuando se libere la unidad.</div>`
+            : '';
+
+        tr.innerHTML = `
+            <td><strong>#${sol.id_solicitud}</strong></td>
+            <td><strong>${esc(sol.solicitante)}</strong></td>
+            <td>${esc(sol.id_proyecto || 'N/A')}<br><small style="color:var(--texto-atenuado);">${esc(sol.direccion_destino || '')}</small></td>
+            <td>${esc(sol.tipo_vehiculo || 'No especificado')}</td>
+            <td>${renderPeriodoSolicitud(sol)}</td>
+            <td>${renderViaticos(sol)}</td>
+            <td>${celdaVehiculo}</td>
+            <td>
+                <span class="insignia ${claseInsignia}">${iconoEstado}${esc(sol.estado)}</span>
+                ${notaEspera}
+            </td>
+            <td>${celdaFolio}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    for (const id in seleccionesPrevias) {
+        const sel = document.getElementById(id);
+        if (sel) {
+            sel.value = seleccionesPrevias[id];
+            const solId = id.replace('selectVehiculo_', '');
+            alCambiarSelectVehiculo(solId);
+        }
+    }
+}
+
+document.getElementById('inputBuscarSolicitud').addEventListener('input', function() {
+    renderizarTablaSolicitudes(filtrarSolicitudes(listaSolicitudesGlobal, this.value));
+});
+
+async function aprobarSolicitud(id) {
+    const select = document.getElementById(`selectVehiculo_${id}`);
+    const idVehiculo = select ? select.value : '';
+
+    if (!idVehiculo) {
+        alert('Por favor selecciona un vehículo de la base de datos para asignar o reservar.');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_SOLICITUDES}/${id}/aprobar`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_vehiculo: parseInt(idVehiculo) })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            const vInfo = data.vehiculo_asignado || {};
+            if (data.en_espera) {
+                alert(
+                    `Solicitud #${id} puesta EN ESPERA.\n\n` +
+                    `Vehículo reservado: ${vInfo.marca || ''} ${vInfo.submarca || ''} (Placa: ${vInfo.placa || ''})\n` +
+                    `La unidad está actualmente en uso. En cuanto finalice su viaje actual, se asignará y aprobará automáticamente.`
+                );
+            } else {
+                alert(
+                    `¡Solicitud Aprobada con éxito!\n\n` +
+                    `FOLIO: ${data.folio}\n` +
+                    `Vehículo: ${vInfo.marca || ''} ${vInfo.submarca || ''}\n` +
+                    `Placa: ${vInfo.placa || ''}  |  Año: ${vInfo.modelo || ''}`
+                );
+            }
+            await cargarBandejaAdmin(false);
+            notificarDashboard();
+        } else {
+            alert('Error al procesar solicitud: ' + (data.error || 'Error desconocido'));
+        }
+    } catch (err) {
+        console.error('Error en la petición de aprobación:', err);
+        alert('Ocurrió un error al intentar procesar la solicitud.');
+    }
+}
+
+/* ---------- CAMBIAR VEHÍCULO YA ASIGNADO O RESERVADO ---------- */
+function abrirModalCambiarVehiculo(id) {
+    const sol = listaSolicitudesGlobal.find(s => String(s.id_solicitud) === String(id));
+    if (!sol) return;
+
+    document.getElementById('cambiarVehiculoSolicitudId').value = id;
+
+    const descActual = ((sol.marca_vehiculo || '') + ' ' + (sol.submarca_vehiculo || '')).trim() || 'Vehículo actual';
+    const badgeInfo = sol.estado === 'En espera'
+        ? `<span class="insignia insignia-espera"><i class="fa-solid fa-hourglass-half"></i> En espera</span>`
+        : `Folio: <span class="insignia-folio">${esc(sol.folio || 'N/A')}</span>`;
+
+    document.getElementById('infoVehiculoActualModal').innerHTML = `
+        <div><strong>Solicitud #${sol.id_solicitud}</strong> &middot; ${badgeInfo}</div>
+        <div style="margin-top:4px;">Vehículo actual: <strong>${esc(descActual)}</strong> (Placa: <strong>${esc(sol.placa_vehiculo_asignado || 'N/A')}</strong>)</div>
+    `;
+
+    const vehiculosDeOficina = listaVehiculosGlobal.filter(v => {
+        if (!sol.id_oficina) return true;
+        return String(v.id_oficina) === String(sol.id_oficina);
+    });
+
+    const selectModal = document.getElementById('selectNuevoVehiculoModal');
+    if (vehiculosDeOficina.length === 0) {
+        selectModal.innerHTML = `<option value="">-- No hay vehículos registrados en esta oficina --</option>`;
+    } else {
+        selectModal.innerHTML = construirOpcionesVehiculos(vehiculosDeOficina, '-- Selecciona el nuevo vehículo --');
+    }
+
+    document.getElementById('modalCambiarVehiculo').classList.add('activo');
+}
+
+function cerrarModalCambiarVehiculo() {
+    document.getElementById('modalCambiarVehiculo').classList.remove('activo');
+}
+
+async function confirmarCambioVehiculo() {
+    const id = document.getElementById('cambiarVehiculoSolicitudId').value;
+    const nuevoIdVehiculo = document.getElementById('selectNuevoVehiculoModal').value;
+
+    if (!nuevoIdVehiculo) {
+        alert('Selecciona el nuevo vehículo que deseas asignar.');
+        return;
+    }
+
+    const btn = document.getElementById('btnConfirmarCambioVehiculo');
+    btn.disabled = true;
+
+    try {
+        const res = await fetch(`${API_SOLICITUDES}/${id}/cambiar-vehiculo`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_vehiculo: parseInt(nuevoIdVehiculo, 10) })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            const vInfo = data.vehiculo_asignado || {};
+            if (data.en_espera) {
+                alert(
+                    `¡Vehículo actualizado en espera!\n\n` +
+                    `Solicitud #${id} quedó EN ESPERA hasta que se libere:\n` +
+                    `${vInfo.marca || ''} ${vInfo.submarca || ''} (Placa: ${vInfo.placa || ''})`
+                );
+            } else {
+                alert(
+                    `¡Vehículo reasignado y solicitud aprobada!\n\n` +
+                    `Solicitud #${id} (Folio: ${data.folio})\n` +
+                    `Unidad: ${vInfo.marca || ''} ${vInfo.submarca || ''} (Placa: ${vInfo.placa || ''})`
+                );
+            }
+            cerrarModalCambiarVehiculo();
+            await cargarBandejaAdmin(false);
+            notificarDashboard();
+        } else {
+            alert('Error al cambiar el vehículo: ' + (data.error || 'Error desconocido'));
+        }
+    } catch (err) {
+        console.error('Error al cambiar vehículo:', err);
+        alert('Ocurrió un error al intentar actualizar el vehículo asignado.');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/* ---------- DENEGAR SOLICITUD ---------- */
+function abrirModalDenegar(id) {
+    document.getElementById('denegarSolicitudId').value = id;
+    document.getElementById('comentarioDenegacion').value = '';
+    document.getElementById('modalDenegar').classList.add('activo');
+}
+
+function cerrarModalDenegar() {
+    document.getElementById('modalDenegar').classList.remove('activo');
+}
+
+async function confirmarDenegacion() {
+    const id = document.getElementById('denegarSolicitudId').value;
+    const comentario = document.getElementById('comentarioDenegacion').value.trim();
+
+    try {
+        const res = await fetch(`${API_SOLICITUDES}/${id}/rechazar`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ motivo: comentario || 'Sin comentarios especificados.' })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            alert(`La solicitud #${id} ha sido denegada correctamente.`);
+            cerrarModalDenegar();
+            await cargarBandejaAdmin(false);
+            notificarDashboard();
+        } else {
+            alert('Error al denegar solicitud: ' + (data.error || 'Error desconocido'));
+        }
+    } catch (err) {
+        console.error('Error al denegar solicitud:', err);
+        alert('Ocurrió un error al procesar la denegación de la solicitud.');
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    cargarBandejaAdmin(false);
+    
+    setInterval(() => {
+        const modalAbierto = document.getElementById('modalDenegar').classList.contains('activo') ||
+                             document.getElementById('modalCambiarVehiculo').classList.contains('activo');
+        if (!document.hidden && !modalAbierto) {
+            cargarBandejaAdmin(true);
+        }
+    }, 10000);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) cargarBandejaAdmin(true);
+    });
+});
+</script>
+</body>
+</html>

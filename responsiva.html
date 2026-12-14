@@ -1,0 +1,3354 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>GSP - Formato de Responsiva Vehicular </title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+      :root {
+        --p: #1e3a8a;
+        --a: #3b82f6;
+        --a2: #2563eb;
+        --t: #1e293b;
+        --m: #64748b;
+        --b: #cbd5e1;
+        --bv: rgba(147, 197, 253, 0.4);
+        --v: rgba(255, 255, 255, 0.95);
+        --e: #f8fafc;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+      }
+      html,
+      body {
+        width: 100%;
+        background: #f0f4f8;
+        color: var(--t);
+        overflow-x: hidden;
+      }
+      body {
+        min-height: 100vh;
+        position: relative;
+        padding: 25px 30px;
+      }
+      body.bloqueado {
+        overflow: hidden;
+        height: 100vh;
+      }
+      #lienzo3d {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .brillo {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            circle at 10% 15%,
+            rgba(191, 219, 254, 0.6),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 90% 85%,
+            rgba(147, 197, 253, 0.4),
+            transparent 40%
+          ),
+          rgba(241, 245, 249, 0.6);
+      }
+      .top,
+      .folio,
+      .cont {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        max-width: 1250px;
+        margin: 0 auto 22px;
+        background: var(--v);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--bv);
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 15px 30px;
+      }
+      .logo {
+        height: 55px;
+        padding: 5px 12px;
+        border-radius: 12px;
+        border: 1px solid #93c5fd;
+        background: #fff;
+      }
+      .tit {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--p);
+        text-transform: uppercase;
+      }
+      .sub {
+        color: var(--m);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-top: 4px;
+      }
+      .folio {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        border-left: 5px solid var(--a2);
+      }
+      .folio .l {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--a2);
+        text-transform: uppercase;
+      }
+      .folio .v {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--p);
+      }
+      .folio .modo {
+        display: inline-block;
+        margin-left: 10px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        vertical-align: middle;
+      }
+      .folio .modo.sal {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .folio .modo.lle {
+        background: #fef3c7;
+        color: #b45309;
+      }
+      .btn2 {
+        padding: 12px 20px;
+        min-height: 48px;
+        font-weight: 800;
+        background: #f1f5f9;
+        color: var(--p);
+        border: 1px solid var(--b);
+        border-radius: 10px;
+        cursor: pointer;
+        text-transform: uppercase;
+      }
+      .cont {
+        padding: 30px;
+      }
+      body.bloqueado .cont,
+      body.bloqueado .folio,
+      body.bloqueado .flot {
+        filter: blur(6px);
+        pointer-events: none;
+      }
+      /* Modo llegada: solo se muestra el panel de llegada */
+      #contLlegada {
+        display: none;
+      }
+      body.llegada #contLlegada {
+        display: block;
+      }
+      body.llegada #contSalida,
+      body.llegada .flot {
+        display: none;
+      }
+      #modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(30, 58, 138, 0.35);
+        backdrop-filter: blur(4px);
+      }
+      body.bloqueado #modal {
+        display: flex;
+      }
+      .mc {
+        width: 100%;
+        max-width: 520px;
+        background: #fff;
+        border-radius: 24px;
+        padding: 34px 30px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(30, 58, 138, 0.3);
+      }
+      .mc img {
+        height: 60px;
+        margin-bottom: 14px;
+      }
+      .mc h2 {
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: var(--p);
+        text-transform: uppercase;
+      }
+      .mc p {
+        margin: 8px 0 22px;
+        color: var(--m);
+      }
+      .mc input {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.4rem;
+        font-weight: 800;
+        text-align: center;
+        text-transform: uppercase;
+        border: 2px solid var(--b);
+        border-radius: 14px;
+        background: var(--e);
+        color: var(--p);
+        outline: none;
+      }
+      #ferr {
+        display: none;
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .envia {
+        background: linear-gradient(135deg, var(--a), var(--a2));
+        color: #fff;
+        padding: 18px;
+        min-height: 56px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 1rem;
+        cursor: pointer;
+        width: 100%;
+        font-weight: 900;
+        margin-top: 20px;
+        text-transform: uppercase;
+      }
+      .envia:disabled {
+        opacity: 0.6;
+      }
+      .envia.verde {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+      .flot {
+        position: fixed;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        z-index: 9999;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--bv);
+        border-right: 0;
+        border-radius: 14px 0 0 14px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        box-shadow: -4px 4px 15px rgba(0, 0, 0, 0.06);
+      }
+      .flot p {
+        color: var(--m);
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .bf {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 48px;
+        height: 48px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--a), var(--a2));
+        color: #fff;
+        text-transform: uppercase;
+      }
+      .pg {
+        display: none;
+      }
+      .pg.on {
+        display: block;
+      }
+      .enc {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 22px;
+        background: #fff;
+        border: 1px solid var(--b);
+      }
+      .enc td {
+        border: 1px solid var(--b);
+        padding: 10px;
+        text-align: center;
+      }
+      .enc h2 {
+        color: var(--p);
+        font-size: 1.1rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .enc h3 {
+        color: var(--m);
+        font-size: 0.9rem;
+        margin: 3px 0;
+      }
+      .ctl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.75rem;
+        text-align: left;
+      }
+      .ctl td {
+        border: 1px solid var(--b);
+        padding: 6px 8px;
+        font-weight: 600;
+      }
+      fieldset {
+        border: 1px solid var(--b);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        background: #fff;
+      }
+      legend {
+        font-weight: 900;
+        color: var(--p);
+        padding: 0 12px;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+      }
+      .c2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .c3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+      }
+      .mt {
+        margin-top: 10px;
+      }
+      .g {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .g label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--p);
+        text-transform: uppercase;
+      }
+      .g input,
+      .g select,
+      .g textarea {
+        padding: 12px 14px;
+        min-height: 48px;
+        background: var(--e);
+        border: 1px solid var(--b);
+        border-radius: 10px;
+        font-size: 1rem;
+        color: var(--t);
+        outline: none;
+        width: 100%;
+      }
+      .g input:focus,
+      .g select:focus,
+      .g textarea:focus {
+        border-color: var(--a);
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+      }
+      input[readonly] {
+        background: #f1f5f9 !important;
+        color: var(--m);
+        cursor: not-allowed;
+      }
+      .al {
+        display: none;
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 10px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+      .a1 {
+        background: #fef3c7;
+        color: #b45309;
+      }
+      .a2 {
+        background: #ffedd5;
+        color: #c2410c;
+      }
+      .a3 {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+      .a4 {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .tp {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .tp th {
+        background: var(--p);
+        color: #fff;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        padding: 8px;
+      }
+      .tp td {
+        border: 1px solid #e2e8f0;
+        padding: 3px;
+      }
+      .tp input {
+        width: 100%;
+        padding: 10px;
+        border: 0;
+        background: var(--e);
+        font-size: 0.95rem;
+        outline: none;
+        text-transform: uppercase;
+      }
+      .inv {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--b);
+      }
+      .inv th {
+        background: var(--p);
+        color: #fff;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        padding: 8px;
+      }
+      .inv td {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 4px 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .inv tr.cat td {
+        background: #dbeafe;
+        color: var(--p);
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+      }
+      .inv .ck {
+        width: 44px;
+        height: 40px;
+        border: 2px solid var(--p);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--p);
+        font-size: 1.3rem;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .inv .ck.on {
+        background: var(--p);
+        color: #fff;
+      }
+      .inv .ob {
+        width: 100%;
+        border: 1px solid var(--b);
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 0.85rem;
+      }
+      .gas {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        border: 1px solid var(--b);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .gas .fe {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 190px;
+        font-weight: 900;
+        color: var(--p);
+      }
+      .bars {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 6px;
+        width: 90px;
+        height: 190px;
+      }
+      .bar {
+        flex: 1;
+        background: #e2e8f0;
+        border: 1px solid var(--b);
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      .v1 {
+        background: #10b981 !important;
+      }
+      .v2 {
+        background: #f59e0b !important;
+      }
+      .v3 {
+        background: #ef4444 !important;
+      }
+      .pump {
+        font-size: 3.2rem;
+        color: var(--p);
+      }
+      .mot {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .mot td {
+        padding: 5px 4px;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .mot td:first-child {
+        white-space: nowrap;
+        padding-right: 10px;
+      }
+      .mot select {
+        padding: 8px;
+        min-height: 44px;
+        border: 1px solid var(--b);
+        border-radius: 8px;
+        width: 100%;
+      }
+
+      /* Panel de herramientas e indicaciones de carrocería */
+      .herramientas-car {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        text-align: left;
+      }
+      .guia-car {
+        flex: 1;
+        min-width: 260px;
+        font-size: 0.83rem;
+        color: var(--t);
+        line-height: 1.45;
+      }
+      .guia-car strong.titulo-guia {
+        display: block;
+        color: var(--p);
+        font-size: 0.86rem;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .leyenda-simbolos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 6px;
+        font-weight: 700;
+        font-size: 0.82rem;
+      }
+      .leyenda-simbolos span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        padding: 4px 10px;
+        border-radius: 8px;
+      }
+      .simbolo-x {
+        color: #dc2626;
+        font-weight: 900;
+        font-size: 1rem;
+      }
+      .simbolo-o {
+        color: #d97706;
+        font-weight: 900;
+        font-size: 1rem;
+      }
+      .selector-marca {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn-herramienta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        min-height: 46px;
+        border-radius: 10px;
+        border: 2px solid #cbd5e1;
+        background: #fff;
+        color: var(--t);
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .btn-herramienta.activo-golpe {
+        border-color: #dc2626;
+        background: #fef2f2;
+        color: #b91c1c;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+      }
+      .btn-herramienta.activo-rayon {
+        border-color: #d97706;
+        background: #fffbeb;
+        color: #b45309;
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+      }
+
+      .car {
+        width: 100%;
+        max-width: 980px;
+        border: 2px dashed var(--p);
+        border-radius: 16px;
+        background: #fff;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .car .mk {
+        cursor: pointer;
+      }
+      .nota {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-align: center;
+        margin: 16px 0;
+        color: #b45309;
+        background: #fef3c7;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px dashed #fcd34d;
+        text-transform: uppercase;
+      }
+      .pie {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.75rem;
+        margin-top: 16px;
+        background: #fff;
+        border: 1px solid var(--b);
+      }
+      .pie td {
+        border: 1px solid var(--b);
+        padding: 8px;
+        text-align: center;
+        font-weight: 700;
+        color: var(--m);
+      }
+      .lim {
+        padding: 10px 18px;
+        min-height: 44px;
+        font-weight: 800;
+        background: #f1f5f9;
+        color: var(--m);
+        border: 1px solid var(--b);
+        border-radius: 8px;
+        cursor: pointer;
+        text-transform: uppercase;
+        margin-top: 10px;
+      }
+      .lim:hover {
+        background: #e2e8f0;
+        color: var(--t);
+      }
+      .resumen {
+        background: #eff6ff;
+        border: 1px dashed #93c5fd;
+        border-radius: 12px;
+        padding: 14px;
+        margin-top: 14px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--p);
+        line-height: 1.7;
+      }
+      @media (max-width: 992px) {
+        .flot {
+          top: auto;
+          bottom: 20px;
+          right: 20px;
+          transform: none;
+          border-radius: 16px;
+          border: 1px solid var(--bv);
+          flex-direction: row;
+        }
+        .flot p {
+          display: none;
+        }
+      }
+      @media (max-width: 768px) {
+        body {
+          padding: 15px;
+        }
+        .cont {
+          padding: 16px;
+        }
+        .top {
+          flex-direction: column;
+          text-align: center;
+        }
+        .c2,
+        .c3 {
+          grid-template-columns: 1fr !important;
+        }
+        .enc td {
+          display: block;
+          width: 100% !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bloqueado">
+    <canvas id="lienzo3d"></canvas>
+    <div class="brillo"></div>
+
+    <div id="modal" role="dialog" aria-modal="true">
+      <div class="mc">
+        <img
+          src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193"
+          alt="GSP"
+        />
+        <h2>Ingresa tu folio de solicitud</h2>
+        <p>
+          Escribe el folio de tu solicitud aprobada para abrir la responsiva. Si
+          el vehículo ya salió, usa el mismo folio para registrar su llegada.
+        </p>
+        <input
+          type="text"
+          id="inFolio"
+          placeholder="GSP-SOL-12345"
+          autocomplete="off"
+          autocapitalize="characters"
+          enterkeyhint="go"
+        />
+        <div id="ferr"></div>
+        <button
+          type="button"
+          class="envia"
+          id="btnFolio"
+          onclick="validarFolio()"
+        >
+          <i class="fa-solid fa-lock-open"></i> Abrir responsiva
+        </button>
+      </div>
+    </div>
+
+    <div class="top">
+      <img
+        class="logo"
+        src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193"
+        alt="GSP"
+      />
+      <div>
+        <h1 class="tit">Responsiva de Control e Inspección</h1>
+        <h4 class="sub">
+          Registro de salida/llegada, asignación e inspección vehicular
+        </h4>
+      </div>
+    </div>
+
+    <div class="folio">
+      <div>
+        <div class="l">
+          <i class="fa-solid fa-file-circle-check"></i> Solicitud cargada
+          <span class="modo sal" id="modoTxt">Salida</span>
+        </div>
+        <div class="v" id="folioTxt">—</div>
+      </div>
+      <button type="button" class="btn2" onclick="cambiarFolio()">
+        <i class="fa-solid fa-rotate"></i> Cambiar folio
+      </button>
+    </div>
+
+    <div class="flot">
+      <p id="lblPg">Pág. 1/2</p>
+      <button type="button" class="bf" onclick="alternarPagina()">
+        <i class="fa-solid fa-arrow-right-arrow-left"></i
+        ><span id="btnTxt">Siguiente</span>
+      </button>
+    </div>
+
+    <!-- ============ PANEL DE LLEGADA (solo km; fecha y hora automáticas) ============ -->
+    <div class="cont" id="contLlegada">
+      <fieldset>
+        <legend><i class="fa-solid fa-route"></i> Resumen del viaje</legend>
+        <div class="c3">
+          <div class="g">
+            <label>Folio</label><input type="text" id="lgFolio" readonly />
+          </div>
+          <div class="g">
+            <label>ID Proyecto</label><input type="text" id="lgProy" readonly />
+          </div>
+          <div class="g">
+            <label>Conductor</label><input type="text" id="lgCond" readonly />
+          </div>
+        </div>
+        <div class="c3 mt">
+          <div class="g">
+            <label>Vehículo</label><input type="text" id="lgVeh" readonly />
+          </div>
+          <div class="g">
+            <label>Placa</label><input type="text" id="lgPlaca" readonly />
+          </div>
+          <div class="g">
+            <label>Cliente</label><input type="text" id="lgCli" readonly />
+          </div>
+        </div>
+        <div class="c3 mt">
+          <div class="g">
+            <label>Fecha de salida</label
+            ><input type="text" id="lgFSal" readonly />
+          </div>
+          <div class="g">
+            <label>Hora de salida</label
+            ><input type="text" id="lgHSal" readonly />
+          </div>
+          <div class="g">
+            <label>Km de salida</label
+            ><input type="text" id="lgKSal" readonly />
+          </div>
+        </div>
+        <div class="g mt">
+          <label>Destino o ruta</label
+          ><input type="text" id="lgDest" readonly />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>
+          <i class="fa-solid fa-flag-checkered"></i> Datos de llegada
+        </legend>
+        <div class="c3">
+          <div class="g">
+            <label>Fecha de llegada (automática)</label
+            ><input type="text" id="lgFecha" readonly />
+          </div>
+          <div class="g">
+            <label>Hora de llegada (automática)</label
+            ><input type="text" id="lgHora" readonly />
+          </div>
+          <div class="g">
+            <label>Km de llegada</label
+            ><input
+              type="number"
+              step="0.01"
+              inputmode="decimal"
+              id="lgKm"
+              placeholder="Km actual del tablero"
+              oninput="calcRecorrido()"
+            />
+          </div>
+        </div>
+        <div id="lgAviso" class="al"></div>
+        <div class="resumen" id="lgResumen">
+          Captura el km de llegada para ver el resumen.
+        </div>
+        <button
+          type="button"
+          class="envia verde"
+          id="btnFinalizar"
+          onclick="finalizarResponsiva()"
+        >
+          <i class="fa-solid fa-lock"></i> Finalizar responsiva
+        </button>
+        <p
+          style="
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--m);
+            text-align: center;
+          "
+        >
+          Solo se captura el km de llegada. Al finalizar, la responsiva se
+          cierra de forma permanente y el vehículo queda liberado.
+        </p>
+      </fieldset>
+    </div>
+
+    <!-- ============ FORMULARIO DE SALIDA ============ -->
+    <div class="cont" id="contSalida">
+      <table class="enc">
+        <tr>
+          <td style="width: 18%">
+            <img
+              src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193"
+              alt="GSP"
+              style="max-width: 100%"
+            />
+          </td>
+          <td style="width: 54%">
+            <h2>Global Services Providers, S.A. de C.V.</h2>
+            <h3>Gerencia de Administración</h3>
+            <p><b>Responsiva Préstamo de Automóvil</b></p>
+          </td>
+          <td style="width: 28%; padding: 0">
+            <table class="ctl">
+              <tr>
+                <td><b>Código Documento:</b></td>
+                <td>FO-GA-08</td>
+              </tr>
+              <tr>
+                <td><b>Fecha de Revisión:</b></td>
+                <td>29/09/23</td>
+              </tr>
+              <tr>
+                <td><b>Nivel de Revisión:</b></td>
+                <td>01</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <form id="frm" onsubmit="guardar(event)" novalidate>
+        <!-- PÁGINA 1 -->
+        <div id="pagina1" class="pg on">
+          <fieldset>
+            <legend>1. Responsiva Préstamo de Automóvil</legend>
+            <div class="c3">
+              <div class="g">
+                <label>Requiere Viáticos</label
+                ><select name="requiere_viaticos" id="viat">
+                  <option value="false">NO</option>
+                  <option value="true">SI</option>
+                </select>
+              </div>
+              <div class="g">
+                <label>No. TAG</label
+                ><input
+                  type="text"
+                  name="no_tag"
+                  placeholder="Escribir número de TAG"
+                />
+              </div>
+              <div class="g">
+                <label>ID del Proyecto</label
+                ><input
+                  type="text"
+                  id="idProyecto"
+                  name="id_proyecto"
+                  required
+                  placeholder="Ingresar ID Proyecto"
+                />
+              </div>
+            </div>
+            <div class="c3 mt">
+              <div class="g">
+                <label>Placa</label
+                ><input
+                  type="text"
+                  id="placaP1"
+                  readonly
+                  placeholder="Se asigna con el folio"
+                />
+              </div>
+              <div class="g">
+                <label>Fecha</label
+                ><input
+                  type="date"
+                  id="fechaDoc"
+                  name="fecha_documento"
+                  required
+                />
+              </div>
+              <div class="g">
+                <label>Nombre del Conductor</label
+                ><input
+                  type="text"
+                  id="inCond"
+                  list="dlCond"
+                  name="nombre_conductor"
+                  required
+                  placeholder="Escribe para buscar nombre..."
+                  oninput="validarConductor()"
+                /><datalist id="dlCond"></datalist>
+              </div>
+            </div>
+            <div class="c3 mt">
+              <div class="g">
+                <label>Licencia Tipo</label
+                ><input
+                  type="text"
+                  id="licTipo"
+                  readonly
+                  placeholder="Autocompletado"
+                />
+              </div>
+              <div class="g">
+                <label>Número</label
+                ><input
+                  type="text"
+                  id="licNum"
+                  readonly
+                  placeholder="Autocompletado"
+                />
+              </div>
+              <div class="g">
+                <label>Vigencia</label
+                ><input
+                  type="text"
+                  id="licVig"
+                  readonly
+                  placeholder="Autocompletado"
+                />
+              </div>
+            </div>
+            <div id="alLic" class="al"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. Nombre del Personal que Sale a Campo</legend>
+            <div style="overflow-x: auto">
+              <table class="tp">
+                <thead>
+                  <tr>
+                    <th>Apellido Paterno</th>
+                    <th>Apellido Materno</th>
+                    <th>Nombre(s)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbPers"></tbody>
+              </table>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>3. Actividad a Realizar</legend>
+            <div class="c2">
+              <div class="g">
+                <label>Cliente</label
+                ><input
+                  type="text"
+                  name="cliente"
+                  id="cliente"
+                  required
+                  placeholder="Nombre del cliente"
+                />
+              </div>
+              <div class="g">
+                <label>Destino o Ruta</label
+                ><textarea
+                  name="destino_ruta"
+                  id="destino"
+                  rows="2"
+                  required
+                  placeholder="Lugar de destino o ruta"
+                ></textarea>
+              </div>
+            </div>
+            <div class="c2 mt">
+              <div class="g">
+                <label>Tipo de Proyecto</label
+                ><input
+                  type="text"
+                  name="tipo_proyecto"
+                  id="tipoProy"
+                  required
+                  placeholder="Especificar tipo de proyecto"
+                />
+              </div>
+              <div class="g">
+                <label>Actividad a Desarrollar</label
+                ><textarea
+                  name="actividad_desarrollar"
+                  id="actividad"
+                  rows="2"
+                  required
+                  placeholder="Describa brevemente la actividad..."
+                ></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>4. Características Generales</legend>
+            <div class="c2">
+              <div class="g">
+                <label>Vehículo Asignado (Placa / Modelo / Año)</label
+                ><input
+                  type="text"
+                  id="inVeh"
+                  readonly
+                  required
+                  placeholder="Se asigna automáticamente con el folio"
+                />
+              </div>
+              <div class="g">
+                <label>Modelo / Año</label
+                ><input
+                  type="text"
+                  id="vehDet"
+                  readonly
+                  placeholder="Autocompletado"
+                />
+              </div>
+            </div>
+            <div class="c3 mt">
+              <div class="g">
+                <label>Fecha de Salida</label
+                ><input type="date" id="fSal" name="fecha_salida" required />
+              </div>
+              <div class="g">
+                <label>Hora de Salida</label
+                ><input type="time" id="hSal" name="hora_salida" required />
+              </div>
+              <div class="g">
+                <label>Km. de Salida (Modificable)</label
+                ><input
+                  type="number"
+                  step="0.01"
+                  id="kmSal"
+                  name="km_salida"
+                  required
+                  placeholder="Último km registrado"
+                  oninput="syncKm()"
+                />
+              </div>
+            </div>
+            <hr
+              style="margin: 15px 0; border: 0; border-top: 1px dashed #cbd5e1"
+            />
+            <div class="nota" style="margin: 0 0 12px">
+              <i class="fa-solid fa-lock"></i> La llegada (fecha, hora y km) se
+              registra al regresar el vehículo: vuelve a ingresar este mismo
+              folio y solo captura el km de llegada.
+            </div>
+            <p
+              style="
+                font-size: 0.73rem;
+                color: var(--m);
+                text-align: justify;
+                margin-top: 12px;
+                line-height: 1.3;
+              "
+            >
+              RECIBÍ DE SERVICIOS GLOBALES DE AMÉRICA, S.A. DE C.V. Y/O TELECOM
+              AND ENERGY SOLUTIONS S.A. DE C.V. VEHÍCULO PROPIEDAD DE GLOBAL
+              SERVICES PROVIDERS, S.A. DE C.V. CUYAS CARACTERÍSTICAS, INVENTARIO
+              Y OBSERVACIONES SE DETALLAN EN ESTE DOCUMENTO, HAGO CONSTAR QUE
+              ESTE VEHÍCULO ES PARA UTILIZARLO EN EL DESEMPEÑO DE LAS FUNCIONES
+              PARA LAS QUE FUI CONTRATADO, HACIÉNDOME RESPONSABLE DEL MAL USO
+              QUE SE LE DÉ Y COMPROMETIÉNDOME A UTILIZARLO PARA LOS FINES QUE SE
+              INDICAN. ME COMPROMETO A MANTENERLO EN LAS MEJORES CONDICIONES
+              POSIBLES Y A REPORTAR CUALQUIER SITUACIÓN FÍSICA O MECÁNICA DEL
+              MISMO. EN CASO DE QUE CONDUZCA SIN TENER LICENCIA DE CONDUCIR
+              CORRESPONDIENTE, ASUMO LA RESPONSABILIDAD QUE PUDIERA CONTRAER
+              ESTA SITUACIÓN.
+            </p>
+          </fieldset>
+
+          <div class="nota">
+            NOTA: FAVOR DE BAJAR LA BASURA DE LA UNIDAD. CUALQUIER ANOMALÍA
+            REPORTARLA AL ENTREGAR EL VEHÍCULO.<br />GRACIAS.
+          </div>
+          <table class="pie">
+            <tr>
+              <td>Estructura del documento:</td>
+              <td>Nivel de Revisión: 01</td>
+              <td>Fecha de Emisión: 13 de julio del 2022</td>
+              <td>Página 1 de 2</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- PÁGINA 2 -->
+        <div id="pagina2" class="pg">
+          <div class="c2">
+            <fieldset>
+              <legend>Inventario del Vehículo</legend>
+              <div style="overflow-x: auto">
+                <table class="inv">
+                  <thead>
+                    <tr>
+                      <th>Concepto</th>
+                      <th>SÍ</th>
+                      <th>NO</th>
+                      <th>Observaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbInv"></tbody>
+                </table>
+              </div>
+            </fieldset>
+            <div>
+              <fieldset>
+                <legend>Identificación y Gasolina</legend>
+                <div class="c3" style="margin-bottom: 12px">
+                  <div class="g">
+                    <label>Placas</label
+                    ><input type="text" id="p2Placas" readonly />
+                  </div>
+                  <div class="g">
+                    <label>Modelo / Año</label
+                    ><input type="text" id="p2Modelo" readonly />
+                  </div>
+                  <div class="g">
+                    <label>Km</label><input type="text" id="p2Km" readonly />
+                  </div>
+                </div>
+                <div class="gas">
+                  <div class="fe"><span>F</span><span>E</span></div>
+                  <div class="bars" id="bars">
+                    <div class="bar" data-l="1"></div>
+                    <div class="bar" data-l="2"></div>
+                    <div class="bar" data-l="3"></div>
+                    <div class="bar" data-l="4"></div>
+                    <div class="bar" data-l="5"></div>
+                    <div class="bar" data-l="6"></div>
+                    <div class="bar" data-l="7"></div>
+                    <div class="bar" data-l="8"></div>
+                  </div>
+                  <i class="fa-solid fa-gas-pump pump"></i>
+                </div>
+                <div
+                  id="fuelTxt"
+                  style="
+                    text-align: center;
+                    font-weight: 800;
+                    color: var(--m);
+                    margin-top: 8px;
+                    font-size: 0.85rem;
+                  "
+                >
+                  Selecciona Nivel (GAS F - E)
+                </div>
+                <input type="hidden" id="gas" name="nivel_gasolina" value="0" />
+              </fieldset>
+              <fieldset>
+                <legend>Presión de Llantas (PSI)</legend>
+                <div class="c2">
+                  <div class="g">
+                    <label>Delantera Izq.</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      name="psi_del_izq"
+                      placeholder="Ej. 32"
+                    />
+                  </div>
+                  <div class="g">
+                    <label>Delantera Der.</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      name="psi_del_der"
+                      placeholder="Ej. 32"
+                    />
+                  </div>
+                  <div class="g">
+                    <label>Trasera Izq.</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      name="psi_tras_izq"
+                      placeholder="Ej. 30"
+                    />
+                  </div>
+                  <div class="g">
+                    <label>Trasera Der.</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      name="psi_tras_der"
+                      placeholder="Ej. 30"
+                    />
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Motor — Nivel</legend>
+                <table class="mot">
+                  <tr>
+                    <td>Aceite</td>
+                    <td>
+                      <select name="motor_aceite" required>
+                        <option value="" disabled selected>
+                          Seleccionar...
+                        </option>
+                        <option value="BAJO">Bajo - Requiere atención</option>
+                        <option value="MEDIO">Medio - Mitad del nivel</option>
+                        <option value="LLENO">Lleno - Punto requerido</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Líquido de Frenos</td>
+                    <td>
+                      <select name="motor_frenos" required>
+                        <option value="" disabled selected>
+                          Seleccionar...
+                        </option>
+                        <option value="BAJO">Bajo - Requiere atención</option>
+                        <option value="MEDIO">Medio - Mitad del nivel</option>
+                        <option value="LLENO">Lleno - Punto requerido</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Anticongelante</td>
+                    <td>
+                      <select name="motor_anticongelante" required>
+                        <option value="" disabled selected>
+                          Seleccionar...
+                        </option>
+                        <option value="BAJO">Bajo - Requiere atención</option>
+                        <option value="MEDIO">Medio - Mitad del nivel</option>
+                        <option value="LLENO">Lleno - Punto requerido</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Limpia Parabrisas</td>
+                    <td>
+                      <select name="motor_limpiaparabrisas" required>
+                        <option value="" disabled selected>
+                          Seleccionar...
+                        </option>
+                        <option value="BAJO">Bajo - Requiere atención</option>
+                        <option value="MEDIO">Medio - Mitad del nivel</option>
+                        <option value="LLENO">Lleno - Punto requerido</option>
+                      </select>
+                    </td>
+                  </tr>
+                </table>
+                <div class="g mt">
+                  <label>Observaciones</label
+                  ><textarea
+                    name="obs_motor"
+                    rows="5"
+                    placeholder="Observaciones generales..."
+                  ></textarea>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Inspección Visual de Carrocería</legend>
+
+            <!-- INSTRUCCIONES Y SELECTOR DE TIPO DE DAÑO -->
+            <div class="herramientas-car">
+              <div class="guia-car">
+                <strong class="titulo-guia">
+                  <i class="fa-solid fa-circle-info"></i> Instrucciones de
+                  marcado
+                </strong>
+                Selecciona el tipo de daño y toca directamente sobre la parte
+                afectada del vehículo. Para eliminar una marca, tócala de nuevo.
+                <div class="leyenda-simbolos">
+                  <span>
+                    <b class="simbolo-x">✕</b> Golpe / Abolladura (X Roja)
+                  </span>
+                  <span>
+                    <b class="simbolo-o">◯</b> Rayón / Tallón (Círculo Ámbar)
+                  </span>
+                </div>
+              </div>
+
+              <div class="selector-marca">
+                <button
+                  type="button"
+                  id="btnTipoGolpe"
+                  class="btn-herramienta activo-golpe"
+                  onclick="setTipoMarca('golpe')"
+                >
+                  <span class="simbolo-x">✕</span> Marcar Golpe
+                </button>
+                <button
+                  type="button"
+                  id="btnTipoRayon"
+                  class="btn-herramienta"
+                  onclick="setTipoMarca('rayon')"
+                >
+                  <span class="simbolo-o">◯</span> Marcar Rayón
+                </button>
+              </div>
+            </div>
+
+            <div style="text-align: center; overflow-x: auto">
+              <svg
+                id="carSvg"
+                class="car"
+                viewBox="0 0 920 450"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#f1f5f9" />
+                  </linearGradient>
+                  <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#dbeafe" />
+                    <stop offset="100%" stop-color="#bfdbfe" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Fondo blanco y guías sutiles de cuadrícula -->
+                <rect width="920" height="450" fill="#ffffff" />
+                <line
+                  x1="460"
+                  y1="14"
+                  x2="460"
+                  y2="205"
+                  stroke="#e2e8f0"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <line
+                  x1="20"
+                  y1="212"
+                  x2="900"
+                  y2="212"
+                  stroke="#e2e8f0"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <line
+                  x1="285"
+                  y1="220"
+                  x2="285"
+                  y2="435"
+                  stroke="#e2e8f0"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <line
+                  x1="560"
+                  y1="220"
+                  x2="560"
+                  y2="435"
+                  stroke="#e2e8f0"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+
+                <!-- ==================== VISTA CARRO (SEDÁN) ==================== -->
+                <g
+                  id="vistaCarro"
+                  fill="none"
+                  stroke="#1e293b"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <!-- 1. LATERAL IZQUIERDO (Frente hacia la izquierda) -->
+                  <g transform="translate(20, 18)">
+                    <!-- Sombra suelo -->
+                    <ellipse
+                      cx="210"
+                      cy="146"
+                      rx="185"
+                      ry="5"
+                      fill="#e2e8f0"
+                      stroke="none"
+                    />
+                    <!-- Carrocería principal -->
+                    <path
+                      d="M22 126 L22 104 Q24 91 46 87 L106 80 Q134 38 186 35 L284 35 Q332 38 358 80 L394 86 Q410 92 410 112 L410 126 Q406 132 392 132 L354 132 A32 32 0 0 0 290 132 L144 132 A32 32 0 0 0 80 132 L34 132 Q24 132 22 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Ventanillas -->
+                    <path
+                      d="M120 79 Q142 46 186 44 L224 44 L224 79 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M232 44 L282 44 Q320 47 342 79 L232 79 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Líneas de puertas y pilar B -->
+                    <path
+                      d="M228 42 L228 128 M124 80 L124 128 M340 80 L334 128"
+                      stroke="#475569"
+                      stroke-width="1.5"
+                    />
+                    <!-- Manijas y espejo lateral izquierdo -->
+                    <rect
+                      x="202"
+                      y="91"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="302"
+                      y="91"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <path
+                      d="M114 78 L104 68 L122 68 L126 78 Z"
+                      fill="#f8fafc"
+                    />
+                    <!-- Faro delantero y calavera trasera -->
+                    <path
+                      d="M24 96 Q36 92 50 96 L46 105 Q32 106 23 103 Z"
+                      fill="#fef9c3"
+                    />
+                    <path
+                      d="M392 92 Q404 94 409 102 L394 106 L388 96 Z"
+                      fill="#fee2e2"
+                    />
+                    <!-- Línea de carácter lateral -->
+                    <line
+                      x1="54"
+                      y1="104"
+                      x2="384"
+                      y2="104"
+                      stroke="#94a3b8"
+                      stroke-width="1.2"
+                    />
+                    <!-- Ruedas -->
+                    <circle cx="112" cy="132" r="28" fill="#334155" />
+                    <circle cx="112" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="112" cy="132" r="6" fill="#64748b" />
+                    <circle cx="322" cy="132" r="28" fill="#334155" />
+                    <circle cx="322" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="322" cy="132" r="6" fill="#64748b" />
+                    <text
+                      x="210"
+                      y="174"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      LATERAL IZQUIERDO (PILOTO)
+                    </text>
+                  </g>
+
+                  <!-- 2. LATERAL DERECHO (Frente hacia la derecha) -->
+                  <g transform="translate(480, 18)">
+                    <ellipse
+                      cx="210"
+                      cy="146"
+                      rx="185"
+                      ry="5"
+                      fill="#e2e8f0"
+                      stroke="none"
+                    />
+                    <path
+                      d="M398 126 L398 104 Q396 91 374 87 L314 80 Q286 38 234 35 L136 35 Q88 38 62 80 L26 86 Q10 92 10 112 L10 126 Q14 132 28 132 L66 132 A32 32 0 0 1 130 132 L276 132 A32 32 0 0 1 340 132 L386 132 Q396 132 398 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M300 79 Q278 46 234 44 L196 44 L196 79 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M188 44 L138 44 Q100 47 78 79 L188 79 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M192 42 L192 128 M296 80 L296 128 M80 80 L86 128"
+                      stroke="#475569"
+                      stroke-width="1.5"
+                    />
+                    <rect
+                      x="202"
+                      y="91"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="102"
+                      y="91"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <path
+                      d="M306 78 L316 68 L298 68 L294 78 Z"
+                      fill="#f8fafc"
+                    />
+                    <!-- Tapa gasolina -->
+                    <circle
+                      cx="62"
+                      cy="94"
+                      r="7"
+                      stroke="#64748b"
+                      stroke-width="1.2"
+                    />
+                    <!-- Faro delantero y calavera trasera -->
+                    <path
+                      d="M396 96 Q384 92 370 96 L374 105 Q388 106 397 103 Z"
+                      fill="#fef9c3"
+                    />
+                    <path
+                      d="M28 92 Q16 94 11 102 L26 106 L32 96 Z"
+                      fill="#fee2e2"
+                    />
+                    <line
+                      x1="36"
+                      y1="104"
+                      x2="366"
+                      y2="104"
+                      stroke="#94a3b8"
+                      stroke-width="1.2"
+                    />
+                    <circle cx="308" cy="132" r="28" fill="#334155" />
+                    <circle cx="308" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="308" cy="132" r="6" fill="#64748b" />
+                    <circle cx="98" cy="132" r="28" fill="#334155" />
+                    <circle cx="98" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="98" cy="132" r="6" fill="#64748b" />
+                    <text
+                      x="210"
+                      y="174"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      LATERAL DERECHO (COPILOTO)
+                    </text>
+                  </g>
+
+                  <!-- 3. FRONTAL -->
+                  <g transform="translate(42, 232)">
+                    <!-- Llantas -->
+                    <rect
+                      x="26"
+                      y="112"
+                      width="28"
+                      height="36"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="166"
+                      y="112"
+                      width="28"
+                      height="36"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <!-- Espejos -->
+                    <rect
+                      x="10"
+                      y="54"
+                      width="18"
+                      height="11"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <rect
+                      x="192"
+                      y="54"
+                      width="18"
+                      height="11"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <!-- Cabina y parabrisas -->
+                    <path
+                      d="M42 62 L58 24 Q64 16 76 16 L144 16 Q156 16 162 24 L178 62 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M54 58 L66 26 L154 26 L166 58 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Cofre y fascia -->
+                    <path
+                      d="M22 126 L22 78 Q24 64 46 60 L174 60 Q196 64 198 78 L198 126 Q198 134 188 134 L32 134 Q22 134 22 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M56 62 L64 90 L156 90 L164 62"
+                      stroke="#94a3b8"
+                      stroke-width="1.3"
+                    />
+                    <!-- Faros -->
+                    <path
+                      d="M30 78 Q46 74 66 82 L64 95 Q44 96 30 90 Z"
+                      fill="#fef9c3"
+                    />
+                    <path
+                      d="M190 78 Q174 74 154 82 L156 95 Q176 96 190 90 Z"
+                      fill="#fef9c3"
+                    />
+                    <!-- Parrilla y placa -->
+                    <rect
+                      x="74"
+                      y="82"
+                      width="72"
+                      height="18"
+                      rx="5"
+                      fill="#e2e8f0"
+                    />
+                    <line x1="78" y1="88" x2="142" y2="88" stroke="#64748b" />
+                    <line x1="78" y1="94" x2="142" y2="94" stroke="#64748b" />
+                    <rect
+                      x="46"
+                      y="108"
+                      width="128"
+                      height="16"
+                      rx="5"
+                      fill="#f1f5f9"
+                    />
+                    <rect
+                      x="90"
+                      y="110"
+                      width="40"
+                      height="12"
+                      rx="2"
+                      fill="#fff"
+                    />
+                    <text
+                      x="110"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      FRONTAL
+                    </text>
+                  </g>
+
+                  <!-- 4. TRASERA -->
+                  <g transform="translate(314, 232)">
+                    <rect
+                      x="26"
+                      y="112"
+                      width="28"
+                      height="36"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="166"
+                      y="112"
+                      width="28"
+                      height="36"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="10"
+                      y="54"
+                      width="18"
+                      height="11"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <rect
+                      x="192"
+                      y="54"
+                      width="18"
+                      height="11"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <path
+                      d="M42 62 L58 24 Q64 16 76 16 L144 16 Q156 16 162 24 L178 62 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M54 58 L66 26 L154 26 L166 58 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M22 126 L22 78 Q24 64 46 60 L174 60 Q196 64 198 78 L198 126 Q198 134 188 134 L32 134 Q22 134 22 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Calaveras -->
+                    <path
+                      d="M28 74 L68 78 L66 96 L28 92 Z"
+                      fill="#fee2e2"
+                    />
+                    <path
+                      d="M192 74 L152 78 L154 96 L192 92 Z"
+                      fill="#fee2e2"
+                    />
+                    <!-- Cajuela y placa -->
+                    <path
+                      d="M68 62 L68 104 L152 104 L152 62"
+                      stroke="#94a3b8"
+                      stroke-width="1.3"
+                    />
+                    <rect
+                      x="90"
+                      y="82"
+                      width="40"
+                      height="14"
+                      rx="2"
+                      fill="#fff"
+                    />
+                    <rect
+                      x="30"
+                      y="108"
+                      width="160"
+                      height="16"
+                      rx="5"
+                      fill="#f1f5f9"
+                    />
+                    <text
+                      x="110"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      TRASERA
+                    </text>
+                  </g>
+
+                  <!-- 5. SUPERIOR (TECHO) -->
+                  <g transform="translate(585, 232)">
+                    <!-- Llantas -->
+                    <rect
+                      x="42"
+                      y="18"
+                      width="44"
+                      height="14"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="42"
+                      y="134"
+                      width="44"
+                      height="14"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="224"
+                      y="18"
+                      width="44"
+                      height="14"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="224"
+                      y="134"
+                      width="44"
+                      height="14"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <!-- Silueta superior (Frente a la izquierda) -->
+                    <path
+                      d="M18 83 Q18 42 54 34 L110 30 L220 30 Q276 34 296 54 Q306 83 296 112 Q276 132 220 136 L110 136 L54 132 Q18 124 18 83 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Cofre -->
+                    <path
+                      d="M36 52 Q66 46 92 50 L92 116 Q66 120 36 114"
+                      stroke="#94a3b8"
+                      stroke-width="1.3"
+                    />
+                    <!-- Parabrisas delantero -->
+                    <path
+                      d="M94 46 L128 50 L128 116 L94 120 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Toldo -->
+                    <rect
+                      x="132"
+                      y="50"
+                      width="76"
+                      height="66"
+                      rx="8"
+                      fill="#f8fafc"
+                    />
+                    <!-- Medallón trasero -->
+                    <path
+                      d="M212 50 L244 56 L244 110 L212 116 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Espejos -->
+                    <rect
+                      x="98"
+                      y="18"
+                      width="14"
+                      height="12"
+                      rx="3"
+                      fill="#fff"
+                    />
+                    <rect
+                      x="98"
+                      y="136"
+                      width="14"
+                      height="12"
+                      rx="3"
+                      fill="#fff"
+                    />
+                    <!-- Faros -->
+                    <rect
+                      x="22"
+                      y="46"
+                      width="10"
+                      height="18"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="22"
+                      y="102"
+                      width="10"
+                      height="18"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <text
+                      x="160"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      SUPERIOR (TECHO)
+                    </text>
+                  </g>
+                </g>
+
+                <!-- ==================== VISTA CAMIONETA (PICK-UP) ==================== -->
+                <g
+                  id="vistaCamioneta"
+                  style="display: none"
+                  fill="none"
+                  stroke="#1e293b"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <!-- 1. LATERAL IZQUIERDO (Frente hacia la izquierda) -->
+                  <g transform="translate(20, 18)">
+                    <ellipse
+                      cx="210"
+                      cy="148"
+                      rx="190"
+                      ry="5"
+                      fill="#e2e8f0"
+                      stroke="none"
+                    />
+                    <!-- Carrocería Pick-up -->
+                    <path
+                      d="M18 126 L18 96 Q20 82 40 78 L98 72 L124 34 Q130 28 144 28 L234 28 Q242 28 242 36 L242 74 L402 74 L402 126 Q396 132 384 132 L352 132 A34 34 0 0 0 284 132 L138 132 A34 34 0 0 0 70 132 L30 132 Q20 132 18 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Ventanillas doble cabina -->
+                    <path
+                      d="M110 72 L132 38 L178 38 L178 72 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M186 38 L232 38 L232 72 L186 72 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Divisiones puertas y batea -->
+                    <path
+                      d="M182 34 L182 128 M112 72 L112 128 M242 74 L242 128"
+                      stroke="#475569"
+                      stroke-width="1.5"
+                    />
+                    <line
+                      x1="248"
+                      y1="84"
+                      x2="396"
+                      y2="84"
+                      stroke="#64748b"
+                      stroke-width="1.5"
+                    />
+                    <!-- Manijas y espejo -->
+                    <rect
+                      x="156"
+                      y="86"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="212"
+                      y="86"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="98"
+                      y="58"
+                      width="16"
+                      height="14"
+                      rx="3"
+                      fill="#f8fafc"
+                    />
+                    <!-- Faro y calavera -->
+                    <rect
+                      x="20"
+                      y="86"
+                      width="18"
+                      height="12"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="390"
+                      y="82"
+                      width="11"
+                      height="18"
+                      rx="2"
+                      fill="#fee2e2"
+                    />
+                    <!-- Ruedas todo terreno -->
+                    <circle cx="104" cy="132" r="30" fill="#334155" />
+                    <circle cx="104" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="104" cy="132" r="6" fill="#64748b" />
+                    <circle cx="318" cy="132" r="30" fill="#334155" />
+                    <circle cx="318" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="318" cy="132" r="6" fill="#64748b" />
+                    <text
+                      x="210"
+                      y="174"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      LATERAL IZQUIERDO (PILOTO)
+                    </text>
+                  </g>
+
+                  <!-- 2. LATERAL DERECHO (Frente hacia la derecha) -->
+                  <g transform="translate(480, 18)">
+                    <ellipse
+                      cx="210"
+                      cy="148"
+                      rx="190"
+                      ry="5"
+                      fill="#e2e8f0"
+                      stroke="none"
+                    />
+                    <path
+                      d="M402 126 L402 96 Q400 82 380 78 L322 72 L296 34 Q290 28 276 28 L186 28 Q178 28 178 36 L178 74 L18 74 L18 126 Q24 132 36 132 L68 132 A34 34 0 0 1 136 132 L282 132 A34 34 0 0 1 350 132 L390 132 Q400 132 402 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M310 72 L288 38 L242 38 L242 72 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M234 38 L188 38 L188 72 L234 72 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M238 34 L238 128 M308 72 L308 128 M178 74 L178 128"
+                      stroke="#475569"
+                      stroke-width="1.5"
+                    />
+                    <line
+                      x1="24"
+                      y1="84"
+                      x2="172"
+                      y2="84"
+                      stroke="#64748b"
+                      stroke-width="1.5"
+                    />
+                    <rect
+                      x="248"
+                      y="86"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="192"
+                      y="86"
+                      width="16"
+                      height="5"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="306"
+                      y="58"
+                      width="16"
+                      height="14"
+                      rx="3"
+                      fill="#f8fafc"
+                    />
+                    <circle
+                      cx="148"
+                      cy="90"
+                      r="7"
+                      stroke="#64748b"
+                      stroke-width="1.2"
+                    />
+                    <rect
+                      x="382"
+                      y="86"
+                      width="18"
+                      height="12"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="19"
+                      y="82"
+                      width="11"
+                      height="18"
+                      rx="2"
+                      fill="#fee2e2"
+                    />
+                    <circle cx="316" cy="132" r="30" fill="#334155" />
+                    <circle cx="316" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="316" cy="132" r="6" fill="#64748b" />
+                    <circle cx="102" cy="132" r="30" fill="#334155" />
+                    <circle cx="102" cy="132" r="17" fill="#e2e8f0" />
+                    <circle cx="102" cy="132" r="6" fill="#64748b" />
+                    <text
+                      x="210"
+                      y="174"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      LATERAL DERECHO (COPILOTO)
+                    </text>
+                  </g>
+
+                  <!-- 3. FRONTAL CAMIONETA -->
+                  <g transform="translate(42, 232)">
+                    <rect
+                      x="22"
+                      y="112"
+                      width="32"
+                      height="38"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="166"
+                      y="112"
+                      width="32"
+                      height="38"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="6"
+                      y="46"
+                      width="18"
+                      height="18"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <rect
+                      x="196"
+                      y="46"
+                      width="18"
+                      height="18"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <path
+                      d="M40 56 L54 18 Q60 12 72 12 L148 12 Q160 12 166 18 L180 56 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M52 52 L62 22 L158 22 L168 52 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <path
+                      d="M18 126 L18 70 Q20 56 42 54 L178 54 Q200 56 202 70 L202 126 Q202 134 192 134 L28 134 Q18 134 18 126 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Faros y parrilla robusta -->
+                    <rect
+                      x="26"
+                      y="72"
+                      width="36"
+                      height="18"
+                      rx="4"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="158"
+                      y="72"
+                      width="36"
+                      height="18"
+                      rx="4"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="68"
+                      y="70"
+                      width="84"
+                      height="26"
+                      rx="5"
+                      fill="#e2e8f0"
+                    />
+                    <line x1="72" y1="78" x2="148" y2="78" stroke="#475569" />
+                    <line x1="72" y1="86" x2="148" y2="86" stroke="#475569" />
+                    <rect
+                      x="24"
+                      y="108"
+                      width="172"
+                      height="18"
+                      rx="5"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="90"
+                      y="110"
+                      width="40"
+                      height="13"
+                      rx="2"
+                      fill="#fff"
+                    />
+                    <text
+                      x="110"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      FRONTAL
+                    </text>
+                  </g>
+
+                  <!-- 4. TRASERA CAMIONETA -->
+                  <g transform="translate(314, 232)">
+                    <rect
+                      x="22"
+                      y="112"
+                      width="32"
+                      height="38"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="166"
+                      y="112"
+                      width="32"
+                      height="38"
+                      rx="6"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="6"
+                      y="46"
+                      width="18"
+                      height="18"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <rect
+                      x="196"
+                      y="46"
+                      width="18"
+                      height="18"
+                      rx="4"
+                      fill="#f8fafc"
+                    />
+                    <path
+                      d="M44 56 L54 18 Q60 12 72 12 L148 12 Q160 12 166 18 L176 56 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <path
+                      d="M56 50 L64 22 L156 22 L164 50 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <rect
+                      x="18"
+                      y="56"
+                      width="184"
+                      height="76"
+                      rx="8"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Calaveras y compuerta -->
+                    <rect
+                      x="24"
+                      y="64"
+                      width="16"
+                      height="34"
+                      rx="3"
+                      fill="#fee2e2"
+                    />
+                    <rect
+                      x="180"
+                      y="64"
+                      width="16"
+                      height="34"
+                      rx="3"
+                      fill="#fee2e2"
+                    />
+                    <rect
+                      x="46"
+                      y="64"
+                      width="128"
+                      height="44"
+                      rx="4"
+                      stroke="#94a3b8"
+                    />
+                    <rect
+                      x="98"
+                      y="68"
+                      width="24"
+                      height="7"
+                      rx="2"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="22"
+                      y="114"
+                      width="176"
+                      height="18"
+                      rx="5"
+                      fill="#cbd5e1"
+                    />
+                    <rect
+                      x="90"
+                      y="116"
+                      width="40"
+                      height="13"
+                      rx="2"
+                      fill="#fff"
+                    />
+                    <text
+                      x="110"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      TRASERA
+                    </text>
+                  </g>
+
+                  <!-- 5. SUPERIOR CAMIONETA (TECHO Y BATEA) -->
+                  <g transform="translate(585, 232)">
+                    <rect
+                      x="40"
+                      y="16"
+                      width="46"
+                      height="15"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="40"
+                      y="135"
+                      width="46"
+                      height="15"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="226"
+                      y="16"
+                      width="46"
+                      height="15"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <rect
+                      x="226"
+                      y="135"
+                      width="46"
+                      height="15"
+                      rx="4"
+                      fill="#334155"
+                    />
+                    <!-- Silueta superior Pick-up (Frente a la izquierda) -->
+                    <path
+                      d="M16 83 Q16 40 50 32 L300 32 Q308 32 308 42 L308 124 Q308 134 300 134 L50 134 Q16 126 16 83 Z"
+                      fill="url(#bodyGrad)"
+                    />
+                    <!-- Cofre -->
+                    <path
+                      d="M34 50 L84 48 L84 118 L34 116"
+                      stroke="#94a3b8"
+                      stroke-width="1.3"
+                    />
+                    <!-- Parabrisas -->
+                    <path
+                      d="M88 44 L118 48 L118 118 L88 122 Z"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Techo cabina -->
+                    <rect
+                      x="122"
+                      y="48"
+                      width="66"
+                      height="70"
+                      rx="6"
+                      fill="#f8fafc"
+                    />
+                    <!-- Medallón -->
+                    <rect
+                      x="192"
+                      y="50"
+                      width="10"
+                      height="66"
+                      rx="2"
+                      fill="url(#glassGrad)"
+                    />
+                    <!-- Batea -->
+                    <rect
+                      x="208"
+                      y="42"
+                      width="92"
+                      height="82"
+                      rx="4"
+                      fill="#e2e8f0"
+                    />
+                    <line
+                      x1="216"
+                      y1="56"
+                      x2="292"
+                      y2="56"
+                      stroke="#94a3b8"
+                    />
+                    <line
+                      x1="216"
+                      y1="74"
+                      x2="292"
+                      y2="74"
+                      stroke="#94a3b8"
+                    />
+                    <line
+                      x1="216"
+                      y1="92"
+                      x2="292"
+                      y2="92"
+                      stroke="#94a3b8"
+                    />
+                    <line
+                      x1="216"
+                      y1="110"
+                      x2="292"
+                      y2="110"
+                      stroke="#94a3b8"
+                    />
+                    <!-- Espejos -->
+                    <rect
+                      x="92"
+                      y="16"
+                      width="14"
+                      height="14"
+                      rx="3"
+                      fill="#fff"
+                    />
+                    <rect
+                      x="92"
+                      y="136"
+                      width="14"
+                      height="14"
+                      rx="3"
+                      fill="#fff"
+                    />
+                    <!-- Faros -->
+                    <rect
+                      x="20"
+                      y="42"
+                      width="10"
+                      height="20"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <rect
+                      x="20"
+                      y="104"
+                      width="10"
+                      height="20"
+                      rx="3"
+                      fill="#fef9c3"
+                    />
+                    <text
+                      x="160"
+                      y="188"
+                      fill="#1e3a8a"
+                      stroke="none"
+                      font-size="12"
+                      font-weight="800"
+                      text-anchor="middle"
+                    >
+                      SUPERIOR (TECHO Y BATEA)
+                    </text>
+                  </g>
+                </g>
+
+                <g id="marcas"></g></svg
+              ><br />
+              <button type="button" class="lim" onclick="limpiarMarcas()">
+                <i class="fa-solid fa-eraser"></i> Limpiar Todas las Marcas
+              </button>
+            </div>
+          </fieldset>
+          <table class="pie">
+            <tr>
+              <td>Estructura del documento:</td>
+              <td>Nivel de Revisión: 01</td>
+              <td>Fecha de Emisión: 13 de julio del 2022</td>
+              <td>Página 2 de 2</td>
+            </tr>
+          </table>
+          <button type="submit" class="envia" id="btnGuardar">
+            Guardar Responsiva Completa
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const API_BASE = (() => {
+        try {
+          const g = localStorage.getItem("api_base");
+          if (g) return g;
+        } catch (e) {}
+        return location.protocol.startsWith("http") && location.hostname
+          ? `http://${location.hostname}:3000/api`
+          : "http://localhost:3000/api";
+      })();
+      const $ = (id) => document.getElementById(id);
+      const p2 = (n) => String(n).padStart(2, "0");
+      let pagina = 1,
+        dbCond = {},
+        bloqueoLic = false,
+        veh = null,
+        folioActivo = null,
+        llegada = null,
+        relojId = null;
+
+      /* ---------- FOLIO ---------- */
+      const errFolio = (m) => {
+        const e = $("ferr");
+        e.textContent = m;
+        e.style.display = m ? "block" : "none";
+      };
+      const norm = (f) =>
+        String(f || "")
+          .trim()
+          .toUpperCase();
+      /* Solo se recuerdan localmente los folios FINALIZADOS (los que están en ruta deben poder reabrirse para la llegada) */
+      const usadosLocal = () => {
+        try {
+          return JSON.parse(localStorage.getItem("folios_finalizados") || "[]");
+        } catch (e) {
+          return [];
+        }
+      };
+      function marcarUsado(f) {
+        try {
+          const l = usadosLocal(),
+            n = norm(f);
+          if (!l.includes(n)) {
+            l.push(n);
+            localStorage.setItem("folios_finalizados", JSON.stringify(l));
+          }
+        } catch (e) {}
+      }
+      const msgUsado = (f) =>
+        `⛔ El folio ${norm(f)} ya fue finalizado: la responsiva ya tiene llegada registrada y no se puede modificar.`;
+      function folioUsado(f, d) {
+        if (usadosLocal().includes(norm(f))) return true;
+        return !!d && d.cerrada === true;
+      }
+      function setModo(m) {
+        const t = $("modoTxt");
+        t.textContent = m === "llegada" ? "Registro de llegada" : "Salida";
+        t.className = "modo " + (m === "llegada" ? "lle" : "sal");
+        document.body.classList.toggle("llegada", m === "llegada");
+      }
+      function cambiarFolio() {
+        veh = null;
+        folioActivo = null;
+        llegada = null;
+        clearInterval(relojId);
+        relojId = null;
+        setModo("salida");
+        $("inFolio").value = "";
+        errFolio("");
+        document.body.classList.add("bloqueado");
+        setTimeout(() => $("inFolio").focus(), 100);
+      }
+
+      async function validarFolio() {
+        const folio = $("inFolio").value.trim();
+        if (!folio) {
+          errFolio("Ingresa el folio de tu solicitud aprobada.");
+          return;
+        }
+        const btn = $("btnFolio");
+        btn.disabled = true;
+        errFolio("");
+        try {
+          await datosListos;
+          const res = await fetch(
+            `${API_BASE}/solicitudes/folio/${encodeURIComponent(folio)}`,
+          );
+          if (res.ok) {
+            const d = await res.json();
+            if (folioUsado(folio, d)) {
+              errFolio(msgUsado(folio));
+              return;
+            }
+
+            if (d.modo === "llegada") {
+              /* El vehículo ya salió: solo se muestra el panel de llegada */
+              mostrarLlegada(d);
+              folioActivo = folio;
+              $("folioTxt").textContent = d.folio || folio;
+              document.body.classList.remove("bloqueado");
+              window.scrollTo(0, 0);
+              return;
+            }
+
+            /* Flujo normal de salida */
+            setModo("salida");
+            aplicarFolio(d);
+            if (!veh) {
+              errFolio(
+                "Esta solicitud no tiene vehículo asignado. Pide al administrador que la apruebe con un vehículo.",
+              );
+              return;
+            }
+            folioActivo = folio;
+            $("folioTxt").textContent = folio;
+            document.body.classList.remove("bloqueado");
+            window.scrollTo(0, 0);
+          } else if (res.status === 409 || res.status === 410) {
+            marcarUsado(folio);
+            errFolio(msgUsado(folio));
+          } else if (res.status === 404)
+            errFolio(
+              "No se encontró ninguna solicitud con ese folio o aún no ha sido aprobada.",
+            );
+          else
+            errFolio("El servidor respondió con un error. Intenta de nuevo.");
+        } catch (e) {
+          console.error(e);
+          errFolio(
+            "No se pudo conectar con el servidor. Revisa la red de la tablet.",
+          );
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function aplicarFolio(d) {
+        if (d.proyecto) $("idProyecto").value = d.proyecto;
+        const dest = d.direccion_destino || d.direccion;
+        if (dest) $("destino").value = dest;
+        if (d.actividad) $("actividad").value = d.actividad;
+        if (d.rubro) $("tipoProy").value = d.rubro;
+        /* Cliente: se escribe manualmente */
+        rellenarPersonal(d.ocupantes);
+        const o = (d.observaciones || "").toLowerCase();
+        if (o.includes("tag") || o.includes("gasolina"))
+          $("viat").value = "true";
+        aplicarVehiculo(d.vehiculo_asignado, d.vehiculo);
+        if (d.conductor) {
+          $("inCond").value = d.conductor;
+          validarConductor();
+        }
+        if (d.fecha_salida) {
+          const f = new Date(d.fecha_salida);
+          if (!isNaN(f)) {
+            $("fSal").value =
+              `${f.getFullYear()}-${p2(f.getMonth() + 1)}-${p2(f.getDate())}`;
+            $("hSal").value = `${p2(f.getHours())}:${p2(f.getMinutes())}`;
+          }
+        }
+      }
+      $("inFolio").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          validarFolio();
+        }
+      });
+
+      /* ---------- PANEL DE LLEGADA ---------- */
+      const fmtF = (f) => {
+        const p = String(f || "").split("-");
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : "";
+      };
+      function ahora() {
+        const h = new Date();
+        return {
+          f: `${h.getFullYear()}-${p2(h.getMonth() + 1)}-${p2(h.getDate())}`,
+          h: `${p2(h.getHours())}:${p2(h.getMinutes())}`,
+        };
+      }
+      function tickLlegada() {
+        const a = ahora();
+        $("lgFecha").value = fmtF(a.f);
+        $("lgHora").value = a.h;
+      }
+
+      function mostrarLlegada(d) {
+        llegada = d;
+        $("lgFolio").value = d.folio || "";
+        $("lgProy").value = d.id_proyecto || "";
+        $("lgCond").value = d.conductor || "";
+        $("lgVeh").value = d.vehiculo || "";
+        $("lgPlaca").value = d.placa || "";
+        $("lgCli").value = d.cliente || "";
+        $("lgDest").value = d.destino_ruta || "";
+        $("lgFSal").value = fmtF(d.fecha_salida);
+        $("lgHSal").value = d.hora_salida || "";
+        $("lgKSal").value = (d.km_salida ?? 0) + " KM";
+        const km = $("lgKm");
+        km.value = "";
+        km.min = d.km_salida ?? 0;
+        $("lgAviso").style.display = "none";
+        tickLlegada();
+        clearInterval(relojId);
+        relojId = setInterval(tickLlegada, 15000);
+        setModo("llegada");
+        calcRecorrido();
+        setTimeout(() => km.focus(), 200);
+      }
+
+      function calcRecorrido() {
+        if (!llegada) return;
+        const kmS = parseFloat(llegada.km_salida) || 0,
+          txt = $("lgKm").value.trim(),
+          km = parseFloat(txt),
+          av = $("lgAviso"),
+          res = $("lgResumen");
+        if (txt === "" || !Number.isFinite(km)) {
+          av.style.display = "none";
+          res.textContent = "Captura el km de llegada para ver el resumen.";
+          return;
+        }
+        if (km < kmS) {
+          av.className = "al a3";
+          av.style.display = "block";
+          av.innerHTML = `⛔ El km de llegada no puede ser menor al km de salida (${kmS}).`;
+          res.textContent = "Corrige el km de llegada.";
+          return;
+        }
+        av.style.display = "none";
+        const a = ahora();
+        res.innerHTML = `Fecha de llegada: <b>${fmtF(a.f)}</b> · Hora: <b>${a.h}</b><br>Km de salida: <b>${kmS}</b> · Km de llegada: <b>${km}</b> · Recorrido: <b>${(km - kmS).toFixed(2)} km</b>`;
+      }
+
+      async function finalizarResponsiva() {
+        if (!llegada) return;
+        const txt = $("lgKm").value.trim(),
+          km = parseFloat(txt),
+          kmS = parseFloat(llegada.km_salida) || 0;
+        if (txt === "" || !Number.isFinite(km)) {
+          alert("Captura el km de llegada.");
+          $("lgKm").focus();
+          return;
+        }
+        if (km < 0) {
+          alert("El km de llegada no es válido.");
+          return;
+        }
+        if (km < kmS) {
+          alert(
+            `El km de llegada no puede ser menor al km de salida (${kmS}).`,
+          );
+          $("lgKm").focus();
+          return;
+        }
+        const a = ahora();
+        if (
+          !confirm(
+            `Verifica los datos de llegada:\n\nFolio: ${llegada.folio}\nConductor: ${llegada.conductor}\nVehículo: ${llegada.vehiculo} (${llegada.placa})\n\nFecha de llegada: ${fmtF(a.f)}\nHora de llegada: ${a.h}\nKm de salida: ${kmS}\nKm de llegada: ${km}\nRecorrido: ${(km - kmS).toFixed(2)} km\n\n¿Son correctos los datos?\nAl finalizar, la responsiva se cerrará de forma permanente.`,
+          )
+        )
+          return;
+
+        const btn = $("btnFinalizar");
+        btn.disabled = true;
+        try {
+          const res = await fetch(
+            `${API_BASE}/responsivas/${llegada.id_responsiva}/regreso`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ km_llegada: km }),
+            },
+          );
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            marcarUsado(llegada.folio || folioActivo);
+            alert(
+              "✅ " + (data.mensaje || "Responsiva finalizada correctamente."),
+            );
+            location.href = location.pathname;
+          } else if (res.status === 409) {
+            marcarUsado(llegada.folio || folioActivo);
+            alert("⛔ " + (data.error || "Esta responsiva ya fue finalizada."));
+            cambiarFolio();
+          } else {
+            alert("❌ " + (data.error || "No se pudo registrar la llegada."));
+            btn.disabled = false;
+          }
+        } catch (e) {
+          console.error(e);
+          alert("❌ No se pudo conectar con el servidor backend.");
+          btn.disabled = false;
+        }
+      }
+
+      /* ---------- VEHÍCULO ASIGNADO (solo lectura) ---------- */
+      function setTipoCarroceria(tipo) {
+        const cam = /camioneta/i.test(tipo || "");
+        $("vistaCarro").style.display = cam ? "none" : "";
+        $("vistaCamioneta").style.display = cam ? "" : "none";
+        limpiarMarcas();
+      }
+      function aplicarVehiculo(a, tipoSolicitado) {
+        veh = a
+          ? {
+              id: a.id,
+              placa: a.placa || "",
+              modelo: `${a.marca || ""} ${a.submarca || ""}`.trim(),
+              anio: a.modelo || "",
+              km: a.kilometraje || 0,
+              tipo: a.tipo || tipoSolicitado || "Carro",
+            }
+          : null;
+        $("inVeh").value = veh
+          ? `${veh.placa} - ${veh.modelo} ${veh.anio}`.trim()
+          : "";
+        $("placaP1").value = veh ? veh.placa : "";
+        $("vehDet").value = veh ? `${veh.modelo} · Año ${veh.anio}` : "";
+        $("kmSal").value = veh ? veh.km : "";
+        setTipoCarroceria(veh ? veh.tipo : "Carro");
+        syncKm();
+      }
+
+      /* ---------- OCUPANTES -> PERSONAL QUE SALE A CAMPO ---------- */
+      function rellenarPersonal(texto) {
+        const filas = String(texto || "")
+          .split(/[\n,;]+/)
+          .map((x) => x.trim())
+          .filter((x) => x && !/^ninguno$/i.test(x))
+          .slice(0, 5)
+          .map((l) => {
+            if (l.includes("|")) {
+              const [p, m, n] = l.split("|").map((s) => s.trim());
+              return { ap: p || "", am: m || "", nom: n || "" };
+            }
+            const w = l.split(/\s+/);
+            return w.length >= 3
+              ? {
+                  ap: w[w.length - 2],
+                  am: w[w.length - 1],
+                  nom: w.slice(0, -2).join(" "),
+                }
+              : { ap: w[1] || "", am: "", nom: w[0] || "" };
+          });
+        for (let i = 0; i < 5; i++) {
+          const f = filas[i] || { ap: "", am: "", nom: "" };
+          $("pp_" + i).value = f.ap;
+          $("pm_" + i).value = f.am;
+          $("pn_" + i).value = f.nom;
+        }
+      }
+
+      /* ---------- NAVEGACIÓN ---------- */
+      function alternarPagina() {
+        const a = pagina === 1;
+        $("pagina1").classList.toggle("on", !a);
+        $("pagina2").classList.toggle("on", a);
+        pagina = a ? 2 : 1;
+        $("lblPg").textContent = `Pág. ${pagina}/2`;
+        $("btnTxt").textContent = a ? "Ver Frente" : "Siguiente";
+        if (a) syncKm();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function syncKm() {
+        const km = $("kmSal").value;
+        $("p2Placas").value = veh ? veh.placa : "";
+        $("p2Modelo").value = veh ? `${veh.modelo} ${veh.anio}`.trim() : "";
+        $("p2Km").value = km ? `${km} KM` : "";
+      }
+
+      /* ---------- CATÁLOGO DE CONDUCTORES ---------- */
+      async function cargarConductores() {
+        try {
+          const lista = await (await fetch(`${API_BASE}/conductores`)).json();
+          $("dlCond").innerHTML = "";
+          dbCond = {};
+          lista.forEach((c) => {
+            dbCond[c.nombre_completo] = {
+              id: c.id_conductor,
+              tipo: c.tipo_licencia,
+              num: c.numero_licencia,
+              vig: c.fecha_vencimiento,
+              perm: c.es_permanente,
+            };
+            const o = document.createElement("option");
+            o.value = c.nombre_completo;
+            $("dlCond").appendChild(o);
+          });
+        } catch (e) {
+          console.error("Conductores:", e);
+        }
+      }
+
+      function validarConductor() {
+        const d = dbCond[$("inCond").value.trim()],
+          box = $("alLic");
+        if (!d) {
+          ["licTipo", "licNum", "licVig"].forEach((i) => ($(i).value = ""));
+          box.style.display = "none";
+          bloqueoLic = false;
+          return;
+        }
+        $("licTipo").value = d.tipo || "";
+        $("licNum").value = d.num || "";
+        const perm =
+          d.perm === true ||
+          (d.tipo && String(d.tipo).toLowerCase().includes("permanente")) ||
+          !d.vig;
+        $("licVig").value =
+          !perm && d.vig ? String(d.vig).split("T")[0] : "Permanente";
+        bloqueoLic = false;
+        if (perm) {
+          box.style.display = "none";
+          return;
+        }
+        const h = new Date(),
+          f = new Date(d.vig);
+        h.setHours(0, 0, 0, 0);
+        f.setHours(0, 0, 0, 0);
+        const n = Math.ceil((f - h) / 864e5);
+        box.style.display = "block";
+        if (n < 0) {
+          box.className = "al a3";
+          box.innerHTML =
+            "⛔ <b>ERROR DE REGISTRO:</b> Licencia VENCIDA. No se puede procesar el registro.";
+          bloqueoLic = true;
+        } else if (n <= 15) {
+          box.className = "al a2";
+          box.innerHTML = `⚠️ <b>ALERTA URGENTE:</b> Licencia por vencer en ${n} días.`;
+        } else if (n <= 30) {
+          box.className = "al a1";
+          box.innerHTML = `ℹ️ <b>AVISO:</b> Licencia vencerá en ${n} días.`;
+        } else box.style.display = "none";
+      }
+
+      /* ---------- PERSONAL EN CAMPO ---------- */
+      for (let i = 0; i < 5; i++)
+        $("tbPers").insertAdjacentHTML(
+          "beforeend",
+          `<tr><td><input id="pp_${i}" autocomplete="off"></td><td><input id="pm_${i}" autocomplete="off"></td><td><input id="pn_${i}" autocomplete="off"></td></tr>`,
+        );
+
+      /* ---------- INVENTARIO (SÍ / NO / Observaciones) ---------- */
+      const items = [
+        ...[
+          "Espejos",
+          "Limpiadores",
+          "Tapones Rin",
+          "Placas",
+          "Facia Delantera",
+          "Emblemas",
+          "Cuartos",
+          "Molduras",
+          "Calaveras",
+          "Facia Trasera",
+          "Cristales",
+          "Rayones",
+          "Golpes",
+          "Manijas",
+          "Tapón de Gasolina",
+        ].map((n) => ["EXTERIOR", n]),
+        ...[
+          "Claxon",
+          "Retrovisor",
+          "Perillas",
+          "Manijas",
+          "Cinturón de Seguridad",
+          "Tapetes",
+          "Llaves",
+          "Vestiduras",
+          "Víceras",
+          "Documentos Guantera",
+        ].map((n) => ["INTERIOR", n]),
+        ...[
+          "Llanta de Refacción",
+          "Gato",
+          "Llave de Cruz",
+          "Señales de Emergencia",
+          "Alfombra",
+          "Tapa de Cajuela",
+        ].map((n) => ["CAJUELA", n]),
+      ];
+      const est = items.map(() => "");
+      (() => {
+        let c = "";
+        items.forEach(([cat, n], i) => {
+          if (cat !== c) {
+            c = cat;
+            $("tbInv").insertAdjacentHTML(
+              "beforeend",
+              `<tr class="cat"><td colspan="4">${cat}</td></tr>`,
+            );
+          }
+          $("tbInv").insertAdjacentHTML(
+            "beforeend",
+            `<tr><td>${n}</td>
+   <td><button type="button" class="ck" id="si_${i}" onclick="marcarInv(${i},'SI')"></button></td>
+   <td><button type="button" class="ck" id="no_${i}" onclick="marcarInv(${i},'NO')"></button></td>
+   <td><input class="ob" id="ob_${i}" placeholder="${cat === "EXTERIOR" ? "Cuántos / obs." : "Observaciones"}"></td></tr>`,
+          );
+        });
+      })();
+      function marcarInv(i, v) {
+        est[i] = est[i] === v ? "" : v;
+        $(`si_${i}`).classList.toggle("on", est[i] === "SI");
+        $(`si_${i}`).textContent = est[i] === "SI" ? "✓" : "";
+        $(`no_${i}`).classList.toggle("on", est[i] === "NO");
+        $(`no_${i}`).textContent = est[i] === "NO" ? "✓" : "";
+      }
+
+      /* ---------- GASOLINA ---------- */
+      document.querySelectorAll(".bar").forEach((b) =>
+        b.addEventListener("click", () => {
+          const n = +b.dataset.l;
+          $("gas").value = n;
+          $("fuelTxt").textContent = `Nivel: ${n} / 8 barras`;
+          document.querySelectorAll(".bar").forEach((x) => {
+            const l = +x.dataset.l;
+            x.classList.remove("v1", "v2", "v3");
+            if (l <= n) x.classList.add(l <= 2 ? "v3" : l <= 4 ? "v2" : "v1");
+          });
+        }),
+      );
+
+      /* ---------- CARROCERÍA (GOLPES = X ROJA / RAYONES = CÍRCULO ÁMBAR) ---------- */
+      const svg = $("carSvg"),
+        gM = $("marcas");
+      let marcas = [],
+        tipoMarcaActual = "golpe";
+
+      function setTipoMarca(tipo) {
+        tipoMarcaActual = tipo;
+        $("btnTipoGolpe").classList.toggle("activo-golpe", tipo === "golpe");
+        $("btnTipoRayon").classList.toggle("activo-rayon", tipo === "rayon");
+      }
+
+      function dibujarMarca(m) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "mk");
+        if (m.tipo === "rayon") {
+          g.innerHTML = `<circle cx="${m.x}" cy="${m.y}" r="14" fill="rgba(217, 119, 6, 0.14)"/><circle cx="${m.x}" cy="${m.y}" r="10" fill="none" stroke="#d97706" stroke-width="3.5"/>`;
+        } else {
+          g.innerHTML = `<circle cx="${m.x}" cy="${m.y}" r="14" fill="rgba(220, 38, 38, 0.12)"/><path d="M${m.x - 9} ${m.y - 9}L${m.x + 9} ${m.y + 9}M${m.x + 9} ${m.y - 9}L${m.x - 9} ${m.y + 9}" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>`;
+        }
+        g.addEventListener("pointerdown", (ev) => {
+          ev.stopPropagation();
+          marcas = marcas.filter((x) => x !== m);
+          g.remove();
+        });
+        gM.appendChild(g);
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse()),
+          m = {
+            x: Math.round(p.x),
+            y: Math.round(p.y),
+            tipo: tipoMarcaActual,
+          };
+        marcas.push(m);
+        dibujarMarca(m);
+      });
+
+      function limpiarMarcas() {
+        marcas = [];
+        gM.innerHTML = "";
+      }
+
+      function carroceriaPng() {
+        return new Promise((r) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = 1840;
+            c.height = 900;
+            const x = c.getContext("2d");
+            x.fillStyle = "#fff";
+            x.fillRect(0, 0, c.width, c.height);
+            x.drawImage(img, 0, 0, c.width, c.height);
+            r(c.toDataURL("image/png"));
+          };
+          img.onerror = () => r(null);
+          img.src =
+            "data:image/svg+xml;charset=utf-8," +
+            encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        });
+      }
+
+      /* ---------- GUARDAR (SALIDA) ---------- */
+      async function guardar(e) {
+        e.preventDefault();
+        if (!folioActivo || llegada) {
+          cambiarFolio();
+          return;
+        }
+        const falta = [...$("frm").querySelectorAll("[required]")].find(
+          (el) => !el.checkValidity(),
+        );
+        if (falta) {
+          if (pagina === 2 && $("pagina1").contains(falta)) alternarPagina();
+          setTimeout(() => {
+            falta.scrollIntoView({ block: "center" });
+            falta.focus();
+            falta.reportValidity();
+          }, 150);
+          return;
+        }
+        if (bloqueoLic) {
+          alert(
+            "No se puede procesar el registro: la licencia del conductor está VENCIDA.",
+          );
+          return;
+        }
+        const cond = dbCond[$("inCond").value.trim()];
+        if (!cond) {
+          alert("Seleccione un conductor válido de la lista.");
+          return;
+        }
+        if (!veh) {
+          alert("Esta solicitud no tiene vehículo asignado.");
+          return;
+        }
+
+        const fd = new FormData($("frm"));
+        const personal_campo = [];
+        for (let i = 0; i < 5; i++) {
+          const r = {
+            apellido_paterno: $(`pp_${i}`).value.trim(),
+            apellido_materno: $(`pm_${i}`).value.trim(),
+            nombres: $(`pn_${i}`).value.trim(),
+          };
+          if (r.apellido_paterno || r.apellido_materno || r.nombres)
+            personal_campo.push(r);
+        }
+
+        const payload = {
+          folio_solicitud: folioActivo,
+          id_proyecto: fd.get("id_proyecto"),
+          requiere_viaticos: fd.get("requiere_viaticos") === "true",
+          no_tag: fd.get("no_tag"),
+          id_conductor: cond.id,
+          id_vehiculo: veh.id,
+          placa_vehiculo: veh.placa,
+          fecha_documento: fd.get("fecha_documento"),
+          personal_campo,
+          cliente: fd.get("cliente"),
+          destino_ruta: fd.get("destino_ruta"),
+          tipo_proyecto: fd.get("tipo_proyecto"),
+          actividad_desarrollar: fd.get("actividad_desarrollar"),
+          fecha_salida: fd.get("fecha_salida"),
+          hora_salida: fd.get("hora_salida"),
+          km_salida: parseFloat(fd.get("km_salida")),
+          inspeccion: {
+            nivel_gasolina: parseInt(fd.get("nivel_gasolina")) || 0,
+            psi_del_izq: fd.get("psi_del_izq"),
+            psi_del_der: fd.get("psi_del_der"),
+            psi_tras_izq: fd.get("psi_tras_izq"),
+            psi_tras_der: fd.get("psi_tras_der"),
+            motor_aceite: fd.get("motor_aceite"),
+            motor_frenos: fd.get("motor_frenos"),
+            motor_anticongelante: fd.get("motor_anticongelante"),
+            motor_limpiaparabrisas: fd.get("motor_limpiaparabrisas"),
+            obs_motor: fd.get("obs_motor"),
+            checklist_items: items.map(([categoria, concepto], i) => ({
+              categoria,
+              concepto,
+              estado: est[i],
+              observacion: $(`ob_${i}`).value.trim(),
+            })),
+            carroceria_danio_canvas: await carroceriaPng(),
+          },
+        };
+
+        const btn = $("btnGuardar");
+        btn.disabled = true;
+        try {
+          const res = await fetch(`${API_BASE}/responsivas`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            alert(
+              '✅ ¡Responsiva de salida guardada! El vehículo queda "En ruta". Podrás imprimirla desde el Historial de Responsivas.\n\nAl regresar, ingresa este mismo folio para registrar la llegada.',
+            );
+            location.href = location.pathname;
+          } else if (res.status === 409) {
+            /* Ya existía: el folio ahora se usa para registrar la llegada */
+            cambiarFolio();
+            errFolio(
+              "Ya existe una responsiva de salida con este folio. Para registrar la llegada, vuelve a ingresarlo.",
+            );
+          } else {
+            const er = await res.json().catch(() => ({}));
+            alert("❌ Error al guardar: " + (er.error || "Error del servidor"));
+          }
+        } catch (er) {
+          console.error(er);
+          alert("❌ No se pudo conectar con el servidor backend.");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ---------- INICIO ---------- */
+      const datosListos = cargarConductores();
+      window.addEventListener("DOMContentLoaded", () => {
+        const ah = new Date();
+        $("fSal").valueAsDate = ah;
+        $("fechaDoc").valueAsDate = ah;
+        $("hSal").value = ah.toTimeString().substring(0, 5);
+        const f = new URLSearchParams(location.search).get("folio");
+        if (f) {
+          $("inFolio").value = f;
+          validarFolio();
+        } else $("inFolio").focus();
+      });
+
+      /* ---------- FONDO 3D ---------- */
+      (() => {
+        if (!window.THREE) return;
+        const esc = new THREE.Scene(),
+          cam = new THREE.PerspectiveCamera(
+            75,
+            innerWidth / innerHeight,
+            0.1,
+            1000,
+          );
+        const ren = new THREE.WebGLRenderer({
+          canvas: $("lienzo3d"),
+          alpha: true,
+          antialias: true,
+        });
+        ren.setSize(innerWidth, innerHeight);
+        ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+        const n = 1000,
+          P = new Float32Array(n * 3),
+          C = new Float32Array(n * 3);
+        for (let i = 0; i < n * 3; i += 3) {
+          P[i] = (Math.random() - 0.5) * 18;
+          P[i + 1] = (Math.random() - 0.5) * 18;
+          P[i + 2] = (Math.random() - 0.5) * 18;
+          C[i] = 0.4 + Math.random() * 0.2;
+          C[i + 1] = 0.6 + Math.random() * 0.3;
+          C[i + 2] = 0.9;
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(P, 3));
+        g.setAttribute("color", new THREE.BufferAttribute(C, 3));
+        const pts = new THREE.Points(
+          g,
+          new THREE.PointsMaterial({
+            size: 0.04,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.5,
+          }),
+        );
+        esc.add(pts);
+        cam.position.z = 5;
+        (function a() {
+          requestAnimationFrame(a);
+          pts.rotation.y += 0.001;
+          pts.rotation.x += 0.0005;
+          ren.render(esc, cam);
+        })();
+        addEventListener("resize", () => {
+          cam.aspect = innerWidth / innerHeight;
+          cam.updateProjectionMatrix();
+          ren.setSize(innerWidth, innerHeight);
+        });
+      })();
+    </script>
+  </body>
+</html>

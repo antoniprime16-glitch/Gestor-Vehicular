@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSP | Historial de Responsivas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --gsp-navy:#1e3a8a;
+  --gsp-navy-deep:#0f172a;
+  --gsp-slate-header:#1e293b;
+  --gsp-blue:#2563eb;
+  --gsp-accent:#3b82f6;
+
+  /* Superficies armonizadas en escala Slate suave */
+  --canvas-bg:#dbe4f0;
+  --surface-card:#f8fafc;
+  --surface-elevated:#f1f5f9;
+  --border-subtle:#cbd5e1;
+  --border-strong:#94a3b8;
+
+  --texto-principal:#0f172a;
+  --texto-secundario:#334155;
+  --texto-atenuado:#64748b;
+  --exito:#059669;
+  --peligro:#e11d48;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  min-height:100%;
+  background-color:var(--canvas-bg);
+  color:var(--texto-principal);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  position:relative;
+  background-image:
+    linear-gradient(135deg, rgba(226, 232, 240, 0.92) 0%, rgba(203, 213, 225, 0.90) 100%),
+    url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+
+/* Barra superior institucional */
+.barra-navegacion-superior{
+  position:sticky;
+  top:0;
+  z-index:100;
+  width:100%;
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:linear-gradient(90deg, var(--gsp-navy-deep) 0%, var(--gsp-navy) 100%);
+  padding:12px 32px;
+  border-bottom:1px solid rgba(148, 163, 184, 0.25);
+  box-shadow:0 4px 18px rgba(15, 23, 42, 0.16);
+}
+.encabezado-izquierdo{display:flex;align-items:center;gap:14px}
+.gsp-logo-principal{
+  width:40px;
+  height:40px;
+  border-radius:9px;
+  background:var(--surface-card);
+  padding:3px;
+  object-fit:contain;
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.25);
+  flex-shrink:0;
+}
+.titulo-encabezado-principal{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:1.12rem;
+  font-weight:800;
+  color:#f8fafc;
+  letter-spacing:-0.01em;
+  line-height:1.2;
+}
+.subtitulo-encabezado-principal{
+  margin-top:2px;
+  color:#93c5fd;
+  font-size:.72rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+/* Contenedor principal armonizado */
+.contenedor-responsivas{
+  position:relative;
+  z-index:3;
+  width:calc(100% - 56px);
+  max-width:1680px;
+  margin:24px auto;
+  background:var(--surface-card);
+  padding:26px 28px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(15, 23, 42, 0.07);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+}
+
+/* Panel de Controles */
+.panel-controles{
+  background:var(--surface-elevated);
+  border:1px solid var(--border-subtle);
+  border-left:4px solid var(--gsp-navy);
+  border-radius:12px;
+  padding:18px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:22px;
+}
+
+.caja-busqueda-responsivas{position:relative;flex:1;width:100%}
+.caja-busqueda-responsivas input{
+  width:100%;
+  padding:10px 14px 10px 38px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--texto-principal);
+  outline:none;
+  transition:all .2s ease;
+}
+.caja-busqueda-responsivas input::placeholder{color:#94a3b8;font-weight:400}
+.caja-busqueda-responsivas input:focus{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.caja-busqueda-responsivas i{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--texto-atenuado);
+  font-size:.85rem;
+}
+
+/* Filtro de Fecha (Calendario) */
+.caja-filtro-fecha{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  padding:8px 12px;
+  transition:all .2s ease;
+}
+.caja-filtro-fecha:focus-within{
+  border-color:var(--gsp-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.caja-filtro-fecha i{
+  color:var(--gsp-navy);
+  font-size:.88rem;
+}
+.caja-filtro-fecha input[type="date"]{
+  border:none;
+  background:transparent;
+  font-family:'Inter',sans-serif;
+  font-size:.83rem;
+  font-weight:600;
+  color:var(--texto-principal);
+  outline:none;
+  cursor:pointer;
+}
+.btn-limpiar-fecha{
+  background:none;
+  border:none;
+  color:var(--texto-atenuado);
+  cursor:pointer;
+  font-size:.85rem;
+  padding:2px 4px;
+  display:none;
+  transition:color .15s;
+}
+.btn-limpiar-fecha:hover{
+  color:var(--peligro);
+}
+
+.indicador-sync{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 13px;
+  border-radius:8px;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  font-size:.74rem;
+  font-weight:600;
+  color:var(--texto-secundario);
+  white-space:nowrap;
+}
+.punto-sync{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--exito);
+  box-shadow:0 0 0 3px rgba(5, 150, 105, 0.18);
+  flex-shrink:0;
+}
+.punto-sync.error{
+  background:var(--peligro);
+  box-shadow:0 0 0 3px rgba(225, 29, 72, 0.18);
+}
+
+/* Tabla Slate Suave */
+.tabla-responsiva{
+  width:100%;
+  overflow-x:auto;
+  background:var(--surface-elevated);
+  border-radius:10px;
+  border:1px solid var(--border-subtle);
+  -webkit-overflow-scrolling:touch;
+}
+.tabla-responsivas{width:100%;border-collapse:collapse;text-align:left;font-size:.82rem;min-width:960px}
+.tabla-responsivas th{
+  background:var(--gsp-slate-header);
+  color:#f1f5f9;
+  padding:12px 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  font-size:.71rem;
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+.tabla-responsivas td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--border-subtle);
+  vertical-align:middle;
+  font-weight:500;
+  color:var(--texto-secundario);
+  background:var(--surface-card);
+}
+.tabla-responsivas tbody tr:nth-child(even) td{
+  background:var(--surface-elevated);
+}
+.tabla-responsivas td strong{color:var(--texto-principal);font-weight:600}
+.tabla-responsivas tbody tr:hover td{background:#e0e7ff !important}
+
+.insignia-proyecto{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:.77rem;
+  background:var(--surface-elevated);
+  color:var(--gsp-navy);
+  padding:4px 8px;
+  border-radius:6px;
+  border:1px solid var(--border-subtle);
+  display:inline-block;
+}
+
+.boton-ver-detalle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 13px;
+  border:none;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.73rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  background:var(--gsp-navy);
+  color:#f8fafc;
+  box-shadow:0 3px 10px rgba(30, 58, 138, 0.22);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  white-space:nowrap;
+}
+.boton-ver-detalle:hover{
+  background:var(--gsp-blue);
+  transform:translateY(-1px);
+}
+
+.insignia-estado{
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:.7rem;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+  letter-spacing:.02em;
+}
+.insignia-estado.abierta{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.insignia-estado.cerrada{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
+.insignia-pdf-ok{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-top:4px;
+  padding:2px 7px;
+  border-radius:5px;
+  font-size:.66rem;
+  font-weight:700;
+  background:#e0e7ff;
+  color:#1e3a8a;
+  border:1px solid #c7d2fe;
+}
+.insignia-pdf-pend{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-top:4px;
+  padding:2px 7px;
+  border-radius:5px;
+  font-size:.66rem;
+  font-weight:600;
+  background:#f1f5f9;
+  color:#64748b;
+  border:1px solid #cbd5e1;
+}
+
+/* Modal Vista Previa Armonizado */
+.modal-superposicion{
+  position:fixed;
+  inset:0;
+  background:rgba(15, 23, 42, 0.65);
+  backdrop-filter:blur(3px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+  padding:16px;
+}
+.modal-superposicion.activo{opacity:1;pointer-events:all}
+.modal-tarjeta-doc{
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-top:4px solid var(--gsp-navy);
+  width:100%;
+  max-width:980px;
+  max-height:92vh;
+  border-radius:14px;
+  padding:26px 28px;
+  overflow-y:auto;
+  box-shadow:0 22px 45px -12px rgba(15, 23, 42, 0.35);
+  transform:translateY(-12px);
+  transition:transform .25s ease;
+}
+.modal-superposicion.activo .modal-tarjeta-doc{transform:translateY(0)}
+.modal-acciones-encabezado{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border-subtle);
+  gap:12px;
+  flex-wrap:wrap;
+}
+.modal-acciones-encabezado h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  font-size:1.02rem;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.boton-imprimir{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:8px 15px;
+  border:none;
+  border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:.76rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  background:#059669;
+  color:#ffffff;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  text-decoration:none;
+}
+.boton-imprimir:hover:not(:disabled){background:#047857;transform:translateY(-1px)}
+.boton-imprimir.pdf{
+  background:#ffe4e6;
+  color:#be123c;
+  border:1px solid #fecdd3;
+}
+.boton-imprimir.pdf:hover:not(:disabled){
+  background:#e11d48;
+  color:#ffffff;
+  border-color:#e11d48;
+}
+.boton-imprimir.azul{
+  background:var(--gsp-navy);
+  color:#ffffff;
+}
+.boton-imprimir.azul:hover:not(:disabled){
+  background:var(--gsp-blue);
+}
+.boton-imprimir:disabled{opacity:.6;cursor:wait}
+.boton-cerrar-doc{
+  background:none;
+  border:none;
+  font-size:1.25rem;
+  cursor:pointer;
+  color:var(--texto-atenuado);
+}
+.boton-cerrar-doc:hover{color:#e11d48}
+
+/* Panel de Subida de PDF Escaneado */
+.panel-pdf-firmado{
+  border:1px solid #bfdbfe;
+  border-left:4px solid var(--gsp-blue);
+  border-radius:10px;
+  padding:15px 18px;
+  margin-bottom:16px;
+  background:#eff6ff;
+  font-size:.84rem;
+}
+.panel-pdf-firmado.cargado{
+  border-color:#a7f3d0;
+  border-left-color:#059669;
+  background:#ecfdf5;
+}
+.panel-pdf-firmado h4{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  text-transform:uppercase;
+  font-size:.84rem;
+  font-weight:800;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.controles-subida-pdf{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.input-archivo-pdf{
+  font-size:.78rem;
+  color:var(--texto-principal);
+  background:#ffffff;
+  border:1px solid var(--border-subtle);
+  border-radius:8px;
+  padding:6px 10px;
+  max-width:100%;
+}
+
+fieldset{
+  border:1px solid var(--border-subtle);
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:16px;
+  background:var(--surface-elevated);
+  font-size:.84rem;
+  color:var(--texto-secundario);
+}
+fieldset strong{color:var(--texto-principal)}
+legend{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;
+  color:var(--gsp-navy);
+  padding:0 8px;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.cuadricula-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cuadricula-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+.contenedor-medidor-gasolina{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  padding:14px;
+  border-radius:10px;
+  width:180px;
+  margin:0 auto;
+}
+.barras-gasolina{display:flex;flex-direction:column-reverse;gap:4px;width:100%;height:120px;margin:8px 0}
+.barra-gasolina{background:#e2e8f0;flex:1;border-radius:3px;border:1px solid var(--border-subtle)}
+.barra-gasolina.activo-verde{background:#059669!important;border-color:#047857}
+.barra-gasolina.activo-naranja{background:#d97706!important;border-color:#b45309}
+.barra-gasolina.activo-rojo{background:#e11d48!important;border-color:#be123c}
+
+.tabla-checklist{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--surface-card);
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid var(--border-subtle);
+}
+.tabla-checklist th,.tabla-checklist td{
+  padding:8px 10px;
+  border:1px solid var(--border-subtle);
+  font-size:.78rem;
+}
+.tabla-checklist th{
+  background:var(--gsp-slate-header);
+  color:#f1f5f9;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  font-size:.69rem;
+  letter-spacing:.04em;
+}
+.boton-estado{
+  padding:3px 9px;
+  border-radius:5px;
+  color:#047857;
+  background:#d1fae5;
+  border:1px solid #a7f3d0;
+  font-weight:700;
+  width:65px;
+  text-align:center;
+  display:inline-block;
+  font-size:.7rem;
+  text-transform:uppercase;
+}
+.boton-estado.malo{background:#ffe4e6;color:#be123c;border-color:#fecdd3}
+.boton-estado.neutro{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
+
+.imagen-carroceria-vista{
+  width:100%;
+  max-height:180px;
+  object-fit:contain;
+  background:var(--surface-card);
+  border:1px dashed var(--border-strong);
+  border-radius:10px;
+  margin-top:6px;
+}
+
+.panel-llegada{
+  border:1px solid #fde68a;
+  border-left:4px solid #d97706;
+  border-radius:10px;
+  padding:15px 18px;
+  margin-bottom:16px;
+  background:#fef3c7;
+  font-size:.84rem;
+}
+.panel-llegada.cerrado{
+  border-color:#a7f3d0;
+  border-left-color:#059669;
+  background:#d1fae5;
+}
+.panel-llegada h4{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--gsp-navy);
+  text-transform:uppercase;
+  font-size:.85rem;
+  font-weight:800;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+footer{
+  margin-top:auto;
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:12px 32px;
+  font-size:.74rem;
+  font-weight:500;
+  color:var(--texto-secundario);
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-elevated);
+}
+
+@media(max-width:992px){
+  .contenedor-responsivas{width:calc(100% - 32px);padding:20px}
+}
+@media(max-width:768px){
+  .barra-navegacion-superior{flex-direction:column;text-align:center;gap:10px;padding:14px 18px}
+  .encabezado-izquierdo{flex-direction:column;gap:8px}
+  .contenedor-responsivas{width:calc(100% - 20px);margin:16px auto;padding:16px}
+  .panel-controles{flex-direction:column;align-items:stretch;padding:14px}
+  .caja-filtro-fecha{justify-content:space-between;width:100%}
+  .indicador-sync{justify-content:center;width:100%}
+  .cuadricula-2,.cuadricula-3{grid-template-columns:1fr!important}
+  .modal-tarjeta-doc{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-navegacion-superior">
+  <div class="encabezado-izquierdo">
+    <div>
+      <h1 class="titulo-encabezado-principal">Historial de Responsivas de Préstamo</h1>
+      <h4 class="subtitulo-encabezado-principal">GSP Global Services Providers &middot; Consulta, Visualización e Impresión de Folios</h4>
+    </div>
+  </div>
+</div>
+
+<div class="contenedor-responsivas">
+  <div class="panel-controles">
+    <div class="caja-busqueda-responsivas">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="inputBuscarResponsiva" placeholder="Buscar por Folio, ID Proyecto, Conductor, Placas, Cliente o Estado...">
+    </div>
+    <div class="caja-filtro-fecha" title="Filtrar registros por fecha de salida o llegada">
+      <i class="fa-regular fa-calendar-days"></i>
+      <input type="date" id="inputBuscarFecha">
+      <button type="button" class="btn-limpiar-fecha" id="btnLimpiarFecha" title="Quitar filtro de fecha">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="indicador-sync" title="Actualización automática cada 8 segundos">
+      <span class="punto-sync" id="puntoSync"></span>
+      <span id="textoSync">En vivo · Cargando...</span>
+    </div>
+  </div>
+  <div class="tabla-responsiva">
+    <table class="tabla-responsivas">
+      <thead><tr><th>Folio</th><th>ID Proyecto</th><th>Conductor</th><th>Vehículo / Placa</th><th>Cliente / Destino</th><th>Fecha Salida</th><th>Estado</th><th>Impresión / PDF</th></tr></thead>
+      <tbody id="tbodyResponsivas"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-superposicion" id="modalVerDocumento">
+  <div class="modal-tarjeta-doc">
+    <div class="modal-acciones-encabezado">
+      <h3><i class="fa-solid fa-file-invoice"></i> Vista Previa de Responsiva</h3>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="boton-imprimir" onclick="imprimirResponsiva()"><i class="fa-solid fa-print"></i> Imprimir</button>
+        <button type="button" class="boton-imprimir pdf" id="btnPdf" onclick="descargarPdfResponsiva()"><i class="fa-solid fa-file-pdf"></i> Descargar PDF</button>
+        <button type="button" class="boton-cerrar-doc" onclick="cerrarModalDocumento()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="contenedorVistaInteractiva"></div>
+  </div>
+</div>
+
+<script>
+const API_RESPONSIVAS=(()=>{try{const g=localStorage.getItem('api_base');if(g)return g+'/responsivas'}catch(e){}
+ return location.protocol.startsWith('http')&&location.hostname?`http://${location.hostname}:3000/api/responsivas`:'http://localhost:3000/api/responsivas'})();
+const SERVER_ORIGIN=API_RESPONSIVAS.replace(/\/api\/responsivas$/,'');
+let listaResponsivasGlobal=[],registroSeleccionado=null;
+let cargandoResponsivas=false,ultimaFirmaDatos='',seleccionandoArchivo=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function actualizarEstadoSync(ok,texto){
+ const punto=document.getElementById('puntoSync');
+ const label=document.getElementById('textoSync');
+ if(punto)punto.classList.toggle('error',!ok);
+ if(label)label.textContent=texto;
+}
+
+async function cargarHistorialResponsivas(silencioso=false){
+ if(cargandoResponsivas)return;
+ cargandoResponsivas=true;
+ const tb=document.getElementById('tbodyResponsivas');
+ try{
+  if(!silencioso){
+   tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--gsp-blue);">Cargando responsivas de la base de datos...</td></tr>';
+  }
+  const res=await fetch(API_RESPONSIVAS,{cache:'no-store'});
+  if(!res.ok)throw new Error('Error al conectar con la API');
+  const nuevosDatos=await res.json();
+  const firmaNueva=JSON.stringify(nuevosDatos);
+
+  // Solo re-renderiza el DOM si es carga manual/inicial o si hubo cambios reales en los datos
+  if(!silencioso || firmaNueva!==ultimaFirmaDatos){
+   ultimaFirmaDatos=firmaNueva;
+   listaResponsivasGlobal=nuevosDatos;
+   filtrarResponsivas();
+  }
+  const hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  actualizarEstadoSync(true,`En vivo · ${hora}`);
+ }catch(err){
+  console.error(err);
+  actualizarEstadoSync(false,'Sin conexión · Reintentando...');
+  if(!silencioso){
+   tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#be123c;">Error al conectar con la base de datos. Asegúrate de que el servidor (Node.js) esté corriendo.</td></tr>';
+  }
+ }finally{
+  cargandoResponsivas=false;
+ }
+}
+
+// Actualización automática silenciosa cada 8 segundos
+setInterval(()=>{
+ const modalAbierto=document.getElementById('modalVerDocumento').classList.contains('activo');
+ if(!document.hidden && !modalAbierto && !seleccionandoArchivo){
+  cargarHistorialResponsivas(true);
+ }
+},8000);
+
+// Sincroniza inmediatamente cuando el usuario vuelve a esta pestaña o ventana (sin abrir selector de archivos)
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden && !seleccionandoArchivo){
+  const modalAbierto=document.getElementById('modalVerDocumento').classList.contains('activo');
+  if(!modalAbierto)cargarHistorialResponsivas(true);
+ }
+});
+window.addEventListener('focus',()=>{seleccionandoArchivo=false;});
+
+function formatearFecha(f){if(!f)return 'N/A';const p=String(f).split('T')[0].split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:f}
+/* Igual que formatearFecha pero devuelve vacío cuando no hay fecha (para el formato impreso) */
+const fechaImp=f=>f?formatearFecha(f):'';
+
+function renderizarTablaResponsivas(lista){
+ const scrollX=window.scrollX;
+ const scrollY=window.scrollY;
+ const tablaCont=document.querySelector('.tabla-responsiva');
+ const tablaScrollLeft=tablaCont?tablaCont.scrollLeft:0;
+
+ const tb=document.getElementById('tbodyResponsivas');tb.innerHTML='';
+ if(!lista.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--texto-atenuado);">No se encontraron responsivas registradas.</td></tr>';return}
+ lista.forEach(r=>{
+  const cerrada=!!r.cerrada;
+  const estado=cerrada
+   ?`<span class="insignia-estado cerrada"><i class="fa-solid fa-circle-check"></i> Finalizada</span><br><small style="color:var(--texto-atenuado);">${formatearFecha(r.fecha_llegada)} ${esc(r.hora_llegada||'')}</small>`
+   :`<span class="insignia-estado abierta"><i class="fa-solid fa-road"></i> En ruta</span>`;
+  const badgePdf=r.pdf_firmado
+   ?`<span class="insignia-pdf-ok"><i class="fa-solid fa-file-circle-check"></i> PDF Firmado</span>`
+   :`<span class="insignia-pdf-pend"><i class="fa-solid fa-file-arrow-up"></i> Sin PDF</span>`;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><strong>${esc(r.folio||'#'+r.id_responsiva)}</strong></td>
+   <td><span class="insignia-proyecto">${esc(r.id_proyecto||'N/A')}</span></td>
+   <td><strong>${esc(r.conductor||'N/A')}</strong></td>
+   <td><strong>${esc(r.vehiculo||'N/A')}</strong><br><small style="color:var(--texto-atenuado);">${esc(r.placa_vehiculo||'')}</small></td>
+   <td>${esc(r.cliente||'N/A')}<br><small style="color:var(--texto-atenuado);">${esc(r.destino_ruta||'')}</small></td>
+   <td>${formatearFecha(r.fecha_salida)} (${esc(r.hora_salida||'')})</td>
+   <td>${estado}</td>
+   <td><button type="button" class="boton-ver-detalle" onclick="verDetalleResponsiva(${r.id_responsiva})"><i class="fa-solid fa-file-contract"></i> Ver Hoja</button><br>${badgePdf}</td>`;
+  tb.appendChild(tr);
+ });
+
+ if(tablaCont)tablaCont.scrollLeft=tablaScrollLeft;
+ window.scrollTo(scrollX,scrollY);
+}
+
+function filtrarResponsivas(){
+ const f=document.getElementById('inputBuscarResponsiva').value.toLowerCase().trim();
+ const fechaSel=document.getElementById('inputBuscarFecha').value;
+ const btnLimpiar=document.getElementById('btnLimpiarFecha');
+ if(btnLimpiar)btnLimpiar.style.display=fechaSel?'inline-block':'none';
+
+ const campos=['folio','id_proyecto','conductor','placa_vehiculo','cliente','vehiculo'];
+ renderizarTablaResponsivas(listaResponsivasGlobal.filter(r=>{
+  if(fechaSel){
+   const fSalida=r.fecha_salida?String(r.fecha_salida).split('T')[0]:'';
+   const fLlegada=r.fecha_llegada?String(r.fecha_llegada).split('T')[0]:'';
+   if(fSalida!==fechaSel&&fLlegada!==fechaSel)return false;
+  }
+  if(!f)return true;
+  if(campos.some(c=>r[c]&&String(r[c]).toLowerCase().includes(f)))return true;
+  const fSalidaTexto=formatearFecha(r.fecha_salida).toLowerCase();
+  const fLlegadaTexto=formatearFecha(r.fecha_llegada).toLowerCase();
+  if(fSalidaTexto.includes(f)||fLlegadaTexto.includes(f))return true;
+  const est=r.cerrada?'finalizada completada':'en ruta';
+  return est.includes(f);
+ }));
+}
+document.getElementById('inputBuscarResponsiva').addEventListener('input',filtrarResponsivas);
+document.getElementById('inputBuscarFecha').addEventListener('change',filtrarResponsivas);
+document.getElementById('btnLimpiarFecha').addEventListener('click',()=>{
+ document.getElementById('inputBuscarFecha').value='';
+ filtrarResponsivas();
+});
+
+function fieldsetSolicitud(r){
+ return `<fieldset><legend>Datos de la Solicitud de Vehículo</legend>
+  <div class="cuadricula-3"><div><strong>Folio:</strong> ${esc(r.folio)}</div><div><strong>Solicitante:</strong> ${esc(r.solicitante)}</div><div><strong>Departamento:</strong> ${esc(r.departamento)}</div></div>
+  <div class="cuadricula-3" style="margin-top:8px;"><div><strong>Área:</strong> ${esc(r.area)}</div><div><strong>Central:</strong> ${esc(r.central)}</div><div><strong>Coordinador:</strong> ${esc(r.coordinador)}</div></div>
+  <div class="cuadricula-2" style="margin-top:8px;"><div><strong>Ocupantes:</strong> ${esc(String(r.ocupantes||'').split('\n').map(l=>{const a=l.split('|');return a.length===3?(a[2]+' '+a[0]+' '+a[1]).trim():l}).join(', '))||'-'}</div><div><strong>Equipamiento:</strong> ${esc(r.equipamiento)||'-'}</div></div>
+  <div style="margin-top:8px;"><strong>Observaciones:</strong> ${esc(r.observaciones_solicitud)||'-'}</div></fieldset>`;
+}
+
+/* Banner informativo (solo lectura) */
+function panelEstado(r){
+ if(r.cerrada){
+  const rec=(r.km_llegada!==null&&r.km_llegada!==undefined&&r.km_salida!==null&&r.km_salida!==undefined)?(parseFloat(r.km_llegada)-parseFloat(r.km_salida)):null;
+  return `<div class="panel-llegada cerrado"><h4><i class="fa-solid fa-circle-check"></i> Viaje finalizado</h4>
+   <div class="cuadricula-3"><div><strong>Fecha de llegada:</strong> ${formatearFecha(r.fecha_llegada)}</div><div><strong>Hora de llegada:</strong> ${esc(r.hora_llegada)}</div><div><strong>Km de llegada:</strong> ${esc(r.km_llegada)} KM${rec!==null&&Number.isFinite(rec)?` <small style="color:var(--texto-atenuado);">(recorrido: ${rec.toFixed(2)} km)</small>`:''}</div></div>
+   <p style="margin-top:8px;font-size:.8rem;color:var(--texto-secundario);">Este documento ya no puede modificarse.</p></div>`;
+ }
+ return `<div class="panel-llegada"><h4><i class="fa-solid fa-road"></i> Vehículo en ruta</h4>
+  <p style="font-size:.83rem;color:var(--texto-secundario);">La llegada se registra al regresar el vehículo, ingresando el folio <strong>${esc(r.folio)}</strong> en el formulario de responsiva. Aquí puedes imprimir, descargar la hoja o adjuntar el PDF escaneado firmado.</p></div>`;
+}
+
+/* Panel para subir, visualizar o reemplazar el PDF firmado y escaneado */
+function panelPdfFirmado(r){
+ const tienePdf=!!r.pdf_firmado;
+ const urlPdf=tienePdf?`${SERVER_ORIGIN}/uploads/responsivas/${encodeURIComponent(r.pdf_firmado)}`:'';
+ if(tienePdf){
+  return `<div class="panel-pdf-firmado cargado" id="bloquePdfFirmado">
+   <h4><i class="fa-solid fa-file-circle-check" style="color:#059669;"></i> Documento PDF Firmado y Escaneado Adjunto</h4>
+   <p style="font-size:.82rem;color:var(--texto-secundario);">La responsiva impresa, firmada y escaneada ya se encuentra respaldada en el sistema.</p>
+   <div class="controles-subida-pdf">
+    <a href="${urlPdf}" target="_blank" rel="noopener" class="boton-imprimir"><i class="fa-solid fa-eye"></i> Ver / Descargar PDF Escaneado</a>
+    <input type="file" id="inputPdfEscaneado" onclick="seleccionandoArchivo=true" onchange="seleccionandoArchivo=false" accept="application/pdf,.pdf" class="input-archivo-pdf">
+    <button type="button" class="boton-imprimir azul" id="btnSubirPdfEscaneado" onclick="subirPdfEscaneado(${r.id_responsiva})"><i class="fa-solid fa-arrows-rotate"></i> Reemplazar PDF</button>
+    <button type="button" class="boton-imprimir pdf" id="btnEliminarPdfEscaneado" onclick="eliminarPdfEscaneado(${r.id_responsiva})"><i class="fa-solid fa-trash"></i> Eliminar</button>
+   </div>
+  </div>`;
+ }
+ return `<div class="panel-pdf-firmado" id="bloquePdfFirmado">
+  <h4><i class="fa-solid fa-file-arrow-up" style="color:var(--gsp-blue);"></i> Adjuntar Responsiva Firmada y Escaneada (PDF)</h4>
+  <p style="font-size:.82rem;color:var(--texto-secundario);">Una vez impreso, firmado y escaneado el formato, selecciona el archivo <strong>.PDF</strong> (máximo 15 MB) para guardarlo en esta responsiva.</p>
+  <div class="controles-subida-pdf">
+   <input type="file" id="inputPdfEscaneado" onclick="seleccionandoArchivo=true" onchange="seleccionandoArchivo=false" accept="application/pdf,.pdf" class="input-archivo-pdf">
+   <button type="button" class="boton-imprimir azul" id="btnSubirPdfEscaneado" onclick="subirPdfEscaneado(${r.id_responsiva})"><i class="fa-solid fa-cloud-arrow-up"></i> Subir PDF Firmado</button>
+  </div>
+ </div>`;
+}
+
+async function subirPdfEscaneado(idResponsiva){
+ const input=document.getElementById('inputPdfEscaneado');
+ const archivo=input&&input.files&&input.files[0];
+ if(!archivo){alert('Por favor selecciona un archivo PDF antes de subir.');return}
+ if(archivo.type!=='application/pdf'&&!archivo.name.toLowerCase().endsWith('.pdf')){
+  alert('Solo se permiten archivos en formato PDF.');return;
+ }
+ if(archivo.size>15*1024*1024){
+  alert('El archivo supera el tamaño máximo permitido (15 MB).');return;
+ }
+
+ const btn=document.getElementById('btnSubirPdfEscaneado');
+ const txtOriginal=btn.innerHTML;
+ btn.disabled=true;
+ btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Subiendo...';
+
+ try{
+  const dataUrl=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(new Error('No se pudo leer el archivo seleccionado.'));
+   reader.readAsDataURL(archivo);
+  });
+
+  const res=await fetch(`${API_RESPONSIVAS}/${idResponsiva}/pdf`,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({pdf_base64:dataUrl})
+  });
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'Error al subir el PDF');
+
+  await verDetalleResponsiva(idResponsiva);
+  await cargarHistorialResponsivas(true);
+  alert('Documento PDF firmado guardado correctamente.');
+ }catch(err){
+  console.error(err);
+  alert(err.message||'No se pudo subir el documento PDF.');
+  btn.disabled=false;
+  btn.innerHTML=txtOriginal;
+ }
+}
+
+async function eliminarPdfEscaneado(idResponsiva){
+ if(!confirm('¿Seguro que deseas eliminar el PDF firmado adjunto de esta responsiva?'))return;
+ const btn=document.getElementById('btnEliminarPdfEscaneado');
+ if(btn){btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Eliminando...';}
+ try{
+  const res=await fetch(`${API_RESPONSIVAS}/${idResponsiva}/pdf`,{method:'DELETE'});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'Error al eliminar el PDF');
+  await verDetalleResponsiva(idResponsiva);
+  await cargarHistorialResponsivas(true);
+ }catch(err){
+  console.error(err);
+  alert(err.message||'No se pudo eliminar el documento PDF.');
+  if(btn)btn.disabled=false;
+ }
+}
+
+async function verDetalleResponsiva(id){
+ try{
+  const res=await fetch(`${API_RESPONSIVAS}/${id}`,{cache:'no-store'});
+  if(!res.ok)throw new Error('Error al consultar detalle');
+  registroSeleccionado=await res.json();
+  const r=registroSeleccionado.responsiva,insp=registroSeleccionado.inspeccion||{};
+  let items=insp.checklist_items||[];
+  if(typeof items==='string'){try{items=JSON.parse(items)}catch(e){items=[]}}
+
+  const filas=items.map(it=>{
+   const cls=['MAL','NO'].includes(it.estado)?'boton-estado malo':(it.estado?'boton-estado':'boton-estado neutro');
+   return `<tr><td><strong>[${esc(it.categoria)}]</strong> ${esc(it.concepto)}</td><td style="text-align:center;"><span class="${cls}">${esc(it.estado)||'-'}</span></td><td>${esc(it.observacion)||'-'}</td></tr>`;
+  }).join('');
+
+  const nivel=parseInt(insp.nivel_gasolina)||0;
+  let gas='';
+  for(let i=1;i<=8;i++)gas+=`<div class="barra-gasolina ${i<=nivel?(i<=2?'activo-rojo':i<=4?'activo-naranja':'activo-verde'):''}"></div>`;
+
+  document.getElementById('contenedorVistaInteractiva').innerHTML=`
+   ${panelEstado(r)}
+   ${fieldsetSolicitud(r)}
+   <fieldset><legend>1. Datos del Conductor y Proyecto</legend>
+    <div class="cuadricula-3"><div><strong>Conductor:</strong> ${esc(r.conductor)}</div><div><strong>ID Proyecto:</strong> ${esc(r.id_proyecto)}</div><div><strong>Viáticos:</strong> ${r.requiere_viaticos?'SI':'NO'} | <strong>TAG:</strong> ${esc(r.no_tag)||'N/A'}</div></div>
+    <div class="cuadricula-3" style="margin-top:8px;"><div><strong>Licencia:</strong> ${esc(r.tipo_licencia)||'N/A'}</div><div><strong>Número:</strong> ${esc(r.numero_licencia)||'N/A'}</div><div><strong>Vigencia:</strong> ${r.fecha_vencimiento?formatearFecha(r.fecha_vencimiento):'Permanente'}</div></div>
+   </fieldset>
+   <fieldset><legend>2. Actividades a Realizar</legend>
+    <div class="cuadricula-2"><div><strong>Cliente:</strong> ${esc(r.cliente)}</div><div><strong>Destino / Ruta:</strong> ${esc(r.destino_ruta)}</div></div>
+    <div class="cuadricula-2" style="margin-top:8px;"><div><strong>Tipo Proyecto:</strong> ${esc(r.tipo_proyecto)}</div><div><strong>Actividad:</strong> ${esc(r.actividad_desarrollar)}</div></div>
+   </fieldset>
+   <fieldset><legend>3. Datos del Vehículo (Salida / Llegada)</legend>
+    <div class="cuadricula-3"><div><strong>Vehículo / Placa:</strong> ${esc(r.vehiculo)} (${esc(r.placa_vehiculo)})</div>
+     <div><strong>Salida:</strong> ${formatearFecha(r.fecha_salida)} ${esc(r.hora_salida)} (${esc(r.km_salida||0)} KM)</div>
+     <div><strong>Llegada:</strong> ${r.fecha_llegada?formatearFecha(r.fecha_llegada)+' '+esc(r.hora_llegada)+' ('+esc(r.km_llegada)+' KM)':'Pendiente'}</div></div>
+   </fieldset>
+   <div class="cuadricula-2">
+    <fieldset><legend>Checklist de Inventario</legend>
+     <table class="tabla-checklist"><thead><tr><th>Concepto</th><th>Estado</th><th>Observación</th></tr></thead><tbody>${filas}</tbody></table></fieldset>
+    <div>
+     <fieldset><legend>Medidor de Gasolina</legend>
+      <div class="contenedor-medidor-gasolina"><strong style="color:var(--gsp-navy);">GAS (F - E)</strong><div class="barras-gasolina">${gas}</div><span style="font-size:.82rem;font-weight:700;color:var(--texto-principal);">Nivel: ${nivel} / 8 Barras</span></div></fieldset>
+     <fieldset><legend>Presión Llantas & Motor</legend>
+      <div style="font-size:.83rem;line-height:1.6;">
+       <strong>PSI:</strong> DI: ${esc(insp.psi_del_izq)||'-'} | DD: ${esc(insp.psi_del_der)||'-'} | TI: ${esc(insp.psi_tras_izq)||'-'} | TD: ${esc(insp.psi_tras_der)||'-'}<br>
+       <strong>MOTOR:</strong> Aceite: ${esc(insp.motor_aceite)||'-'} | Frenos: ${esc(insp.motor_frenos)||'-'} | Anticongelante: ${esc(insp.motor_anticongelante)||'-'} | Limpiaparabrisas: ${esc(insp.motor_limpiaparabrisas)||'-'}</div></fieldset>
+    </div>
+   </div>
+   <fieldset style="text-align:center;"><legend>Marcas de Inspección de Carrocería</legend><img class="imagen-carroceria-vista" src="${insp.carroceria_danio_canvas||''}"></fieldset>
+   ${panelPdfFirmado(r)}`;
+  document.getElementById('modalVerDocumento').classList.add('activo');
+ }catch(err){console.error(err);alert('Error al cargar la hoja de responsiva.')}
+}
+function cerrarModalDocumento(){document.getElementById('modalVerDocumento').classList.remove('activo');cargarHistorialResponsivas(true);}
+document.getElementById('modalVerDocumento').addEventListener('click',e=>{if(e.target.id==='modalVerDocumento')cerrarModalDocumento()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarModalDocumento()});
+
+/* "Juan Perez Lopez, Ana Ruiz" -> filas de personal (orden: Nombre(s) ApPaterno ApMaterno) */
+function personalDeCampo(t){
+ return String(t||'').split(/[\n,;]+/).map(x=>x.trim()).filter(x=>x&&!/^ninguno$/i.test(x)).slice(0,6).map(n=>{
+  if(n.includes('|')){const[a,b,c]=n.split('|').map(s=>s.trim());return{ap:a||'',am:b||'',nom:c||''}}
+  const p=n.split(/\s+/);
+  if(p.length>=3)return{ap:p[p.length-2],am:p[p.length-1],nom:p.slice(0,-2).join(' ')};
+  if(p.length===2)return{ap:p[1],am:'',nom:p[0]};
+  return{ap:'',am:'',nom:p[0]};
+ });
+}
+
+/* ============ FORMATO IMPRESO / PDF (igual al Word FO-GA-08) ============ */
+function construirImpresion(reg){
+ const r=reg.responsiva,insp=reg.inspeccion||{};
+ let items=insp.checklist_items||[];
+ if(typeof items==='string'){try{items=JSON.parse(items)}catch(e){items=[]}}
+
+ const v=x=>esc(x)||'&nbsp;';
+ const u=(x,w)=>`<span class="u" style="min-width:${w||30}mm">${v(x)}</span>`;
+
+ const logo='https://images.crunchbase.com/image/upload/c_pad,h_256,w_256,f_auto,q_auto:eco,dpr_1/bf38kdbo5sjyz0tebly9';
+
+ const encabezado=`
+  <table class="enc"><tr>
+   <td style="width:16%;text-align:center;"><img src="${logo}" crossorigin="anonymous" alt="GSP" style="width:20mm;max-height:16mm;object-fit:contain;display:block;margin:0 auto;"></td>
+   <td style="text-align:center;">
+    <div style="font-size:8pt;font-weight:600;">Global Services Providers, S.A. de C.V</div>
+    <div style="font-size:7pt;">Gerencia de Administración</div>
+    <div style="font-family:'Times New Roman',serif;font-weight:bold;font-size:11pt;margin-top:1mm;">Responsiva Préstamo de Automóvil</div>
+   </td>
+   <td style="width:24%;padding:0;"><table class="ctl">
+    <tr><td><b>Código Documento:</b><div class="rt">FO-GA-08</div></td></tr>
+    <tr><td><b>Fecha de Revisión:</b><div class="rt">29/09/2023</div></td></tr>
+    <tr><td><b>Nivel de Revisión:</b><div class="rt">01</div></td></tr></table></td>
+  </tr></table>`;
+
+ const pie=n=>`<table class="pie"><tr><td style="width:25%;"><b>Estructura del documento:</b></td><td style="width:20%;">Nivel de Revisión: 01</td><td style="width:35%;">Fecha de Emisión: 13 de julio del 2022</td><td style="width:20%;text-align:right;">Página ${n} de 2</td></tr></table>`;
+
+ /* ----- Página 1 ----- */
+ let personal=personalDeCampo(r.ocupantes);
+ while(personal.length<5)personal.push({ap:'',am:'',nom:''});
+ const filasPers=personal.slice(0,6).map(p=>`<tr><td>${v(p.ap)}</td><td>${v(p.am)}</td><td>${v(p.nom)}</td></tr>`).join('');
+ const viat=!!r.requiere_viaticos;
+
+ const pag1=`
+  ${encabezado}
+  <div style="display:flex;justify-content:space-between;padding:0 8mm;">
+   <table style="width:50%;border:1px solid #000;height:5mm;"><tr>
+    <td class="gr"><b>REQUIERE</b></td><td class="gr"><b>VIATICOS</b></td>
+    <td class="bx">SI ${viat?'<b>X</b>':''}</td><td class="bx">NO ${!viat?'<b>X</b>':''}</td></tr></table>
+   <div style="width:40%;font-size:7pt;">
+    <div style="text-align:right;"><b>NO. TAG</b> ${u(r.no_tag,28)}</div>
+    <div style="text-align:right;margin-top:2mm;"><b style="font-size:8.8pt;">ID del Proyecto</b> ${u(r.id_proyecto,28)}</div>
+   </div>
+  </div>
+  <div class="tt">RESPONSIVA PRESTAMO DE AUTOMOVIL</div>
+  <div style="font-size:7pt;padding:0 4mm;">
+   <div style="display:flex;justify-content:space-between;"><span>PLACA: ${u(r.placa_vehiculo,38)}</span><span>FECHA: ${u(fechaImp(r.fecha_salida),38)}</span></div>
+   <div style="margin-top:4mm;">NOMBRE DEL CONDUCTOR ${u(r.conductor,125)}</div>
+  </div>
+  <table class="bd" style="font-family:'Times New Roman',serif;"><tr style="height:9mm;">
+   <td style="font-size:8pt;">LICENCIA TIPO: ${u(r.tipo_licencia,24)}</td>
+   <td style="font-size:8pt;">NÚMERO: ${u(r.numero_licencia,28)}</td>
+   <td style="font-size:8pt;">VIGENCIA: ${u(r.fecha_vencimiento?fechaImp(r.fecha_vencimiento):'Permanente',28)}</td></tr></table>
+  <div>
+   <div class="tt">NOMBRE DEL PERSONAL QUE SALE A CAMPO</div>
+   <table class="bd c" style="width:92%;margin:0 auto;"><tr><th>APELLIDO PATERNO</th><th>APELLIDO MATERNO</th><th>NOMBRE (S)</th></tr>${filasPers}</table>
+  </div>
+  <div>
+   <div class="tt">ACTIVIDAD A REALIZAR</div>
+   <table class="bd" style="width:92%;margin:0 auto;">
+    <tr><td>CLIENTE: ${v(r.cliente)}</td></tr>
+    <tr><td style="height:9mm;vertical-align:top;">DESTINO O RUTA: ${v(r.destino_ruta)}</td></tr>
+    <tr><td>TIPO DE PROYECTO: ${v(r.tipo_proyecto)}</td></tr>
+    <tr><td style="height:5mm;">ACTIVIDAD A DESARROLLAR: ${v(r.actividad_desarrollar)}</td></tr></table>
+  </div>
+  <div>
+   <div class="tt">CARACTERISTICAS GENERALES</div>
+   <table class="bd" style="width:92%;margin:0 auto;">
+    <tr><td style="width:27%;">FECHA DE SALIDA:</td><td style="width:23%;">${v(fechaImp(r.fecha_salida))}</td><td style="width:27%;">FECHA DE LLEGADA:</td><td>${v(fechaImp(r.fecha_llegada))}</td></tr>
+    <tr><td>HORA DE SALIDA:</td><td>${v(r.hora_salida)}</td><td>HORA DE LLEGADA:</td><td>${v(r.hora_llegada)}</td></tr>
+    <tr><td>KM. DE SALIDA:</td><td>${r.km_salida?esc(r.km_salida):'&nbsp;'}</td><td>KM. DE LLEGADA:</td><td>${r.km_llegada?esc(r.km_llegada):'&nbsp;'}</td></tr></table>
+  </div>
+  <div style="font-size:6pt;text-align:center;line-height:1.4;padding:0 6mm;font-weight:500;">RECIBÍ DE SERVICIOS GLOBALES DE AMÉRICA, S.A. DE C.V., Y/O TELECOM AND ENERGY SOLUTIONS S.A. DE C.V. VEHÍCULO PROPIEDAD DE GLOBAL SERVICES PROVIDERS S.A. DE C.V. CUYAS CARACTERÍSTICAS, INVENTARIO Y OBSERVACIONES SE DETALLAN EN ESTE DOCUMENTO, HAGO CONSTAR QUE ESTE VEHÍCULO ES PARA UTILIZARLO EN EL DESEMPEÑO DE LAS FUNCIONES PARA LAS QUE FUI CONTRATADO, HACIÉNDOME RESPONSABLE DEL MAL USO QUE SE LE DÉ Y COMPROMETIÉNDOME A UTILIZARLO PARA LOS FINES QUE SE INDICAN, ME COMPROMETO A MANTENERLO EN LAS MEJORES CONDICIONES POSIBLES Y A REPORTAR CUALQUIER SITUACIÓN FÍSICA O MECÁNICA DEL MISMO. EN CASO DE QUE CONDUZCA SIN TENER LICENCIA DE CONDUCIR CORRESPONDIENTE, ASUMO LA RESPONSABILIDAD QUE PUDIERA CONTRAER ESTA SITUACIÓN.</div>
+  <table class="bd c" style="width:92%;margin:0 auto;">
+   <tr><th style="width:33%;">FIRMA DE CONDUCTOR</th><th style="width:33%;">FIRMA DE JEFE DE GRUPO</th><th>FIRMA AUTORIZACION</th></tr>
+   <tr style="height:20mm;"><td></td><td></td><td></td></tr></table>
+  <div style="font-size:6.4pt;text-align:center;padding:0 6mm;font-weight:500;">NOTA: FAVOR DE BAJAR LA BASURA DE LA UNIDAD. CUALQUIER ANOMALÍA REPORTARLA AL ENTREGAR EL VEHÍCULO<br><br>GRACIAS</div>
+  ${pie(1)}`;
+
+ /* ----- Página 2 ----- */
+ const esSi=e=>e==='SI'||e==='BIEN',esNo=e=>e==='NO'||e==='MAL';
+ const bloque=(cat,colObs,bold)=>{
+  const f=items.filter(i=>i.categoria===cat).map(i=>`<tr>
+   <td class="lb">${esc(i.concepto).toUpperCase()}</td><td class="ck">${esSi(i.estado)?'X':''}</td><td class="ck">${esNo(i.estado)?'X':''}</td>
+   <td class="sp"></td><td class="ob">${esc(i.observacion)}</td></tr>`).join('');
+  return `<table class="inv"><tr><td class="lb" style="font-weight:bold;font-size:7pt;">${cat}</td><td class="h">SI</td><td class="h">NO</td><td class="sp"></td><td class="h" ${bold?'style="font-weight:bold;"':''}>${colObs}</td></tr>${f}</table>`;
+ };
+
+ const nivel=parseInt(insp.nivel_gasolina)||0;
+ let barras='';
+ for(let i=8;i>=1;i--)barras+=`<div style="height:1.6mm;width:${i%2?9:11}mm;border:1px solid #000;margin-bottom:.5mm;background:${i<=nivel?'#000':'#fff'};"></div>`;
+ const bomba='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M8 58V8Q8 4 12 4H36Q40 4 40 8V58Z M13 10V26H35V10Z" fill="#111" fill-rule="evenodd"/><path d="M40 22H46Q52 22 52 28V46Q52 50 56 50Q60 50 60 46V24L52 14" fill="none" stroke="#111" stroke-width="4"/><rect x="4" y="56" width="40" height="6" fill="#111"/></svg>');
+ const linea=(t,val)=>`<table class="ln"><tr><td style="width:40%;">${t}</td><td style="border-bottom:1px solid #000;">${v(val)}</td></tr></table>`;
+ const nivMot=(t,val)=>`<tr><td style="font-size:6.2pt;">${t}</td><td class="bx2">${v(val)}</td></tr>`;
+
+ const pag2=`
+  ${encabezado}
+  <div style="display:flex;gap:6mm;">
+   <div style="width:57%;">
+    ${bloque('EXTERIOR','CUANTOS',false)}<div style="height:3mm;"></div>
+    ${bloque('INTERIOR','OBSERVACIONES',true)}<div style="height:3mm;"></div>
+    ${bloque('CAJUELA','OBSERVACIONES',true)}
+   </div>
+   <div style="width:43%;font-size:6.2pt;">
+    ${linea('PLACAS:',r.placa_vehiculo)}${linea('N ECONOMICO:',r.numero_economico)}${linea('KM:',r.km_salida)}
+    <div style="border:1px solid #000;height:30mm;margin:2mm 0 3mm;display:flex;align-items:center;justify-content:center;gap:5mm;position:relative;">
+     <div style="position:absolute;top:1mm;left:0;right:0;text-align:center;font-size:5pt;font-weight:bold;">GAS</div>
+     <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:21mm;font-weight:bold;font-size:8.8pt;margin-top:3mm;"><span>F</span><span>E</span></div>
+     <div style="margin-top:3mm;">${barras}</div>
+     <img src="${bomba}" style="width:15mm;height:15mm;margin-top:3mm;">
+    </div>
+    ${linea('DELANTERA IZQ.',insp.psi_del_izq)}${linea('DELANTERA DER.',insp.psi_del_der)}${linea('TRASERA IZQ.',insp.psi_tras_izq)}${linea('TRASERA DER.',insp.psi_tras_der)}
+    <table style="margin-top:3mm;width:100%;">
+     <tr><td style="font-weight:bold;font-size:7pt;">MOTOR</td><td style="width:26%;font-weight:bold;font-size:6.6pt;text-align:center;">NIVEL</td></tr>
+     ${nivMot('ACEITE',insp.motor_aceite)}${nivMot('LIQUIDO DE FRENOS',insp.motor_frenos)}${nivMot('ANTICONGELANTE',insp.motor_anticongelante)}${nivMot('LIMPIA PARABRISAS',insp.motor_limpiaparabrisas)}
+    </table>
+    <div style="margin-top:3mm;">OBSERVACIONES</div>
+    <div class="rule">${esc(insp.obs_motor)}</div>
+   </div>
+  </div>
+  <div style="border:1px solid #000;padding:2mm;text-align:center;">
+   ${insp.carroceria_danio_canvas?`<img src="${insp.carroceria_danio_canvas}" style="width:100%;max-height:78mm;object-fit:contain;">`:'<div style="height:60mm;"></div>'}
+  </div>
+  ${pie(2)}`;
+
+ const css=`
+  @page{size:letter portrait;margin:4mm 6mm}
+  .rsp,.rsp *{box-sizing:border-box;margin:0;padding:0}
+  .rsp{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:500;font-size:6.4pt}
+  .rsp .doc-pagina{width:100%;height:262mm;padding:6mm 9mm 3mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;justify-content:space-between}
+  .rsp .doc-pagina:last-child{page-break-after:avoid;break-after:avoid}
+  .rsp table{width:100%;border-collapse:collapse}
+  .rsp .enc{border:1px solid #000}
+  .rsp .enc>tbody>tr>td{border:1px solid #000;padding:1.5mm 2mm;vertical-align:middle}
+  .rsp .ctl td{border:1px solid #000;border-width:0 0 1px 0;padding:1mm 1.5mm;font-size:5.4pt;height:7.5mm;font-weight:500}
+  .rsp .ctl tr:last-child td{border-bottom:0}
+  .rsp .rt{text-align:right;font-size:5pt;color:#222;font-weight:600}
+  .rsp .gr{background:#d9d9d9;font-size:5.8pt;padding:1mm 2mm;font-weight:600}
+  .rsp .bx{border-left:1px solid #000;text-align:center;font-size:5.8pt;width:18%;font-weight:500}
+  .rsp .u{display:inline-block;border-bottom:1px solid #000;vertical-align:bottom;text-align:left;padding:0 1mm;font-weight:600;color:#000}
+  .rsp .tt{text-align:center;font-weight:bold;font-size:8pt;margin-bottom:1.2mm;color:#000}
+  .rsp .bd td,.rsp .bd th{border:1px solid #000;padding:1mm 1.5mm;font-size:6.6pt;font-weight:500}
+  .rsp .bd.c th{font-weight:700;text-align:center;font-size:6.2pt}
+  .rsp .bd.c td{height:4.2mm;text-align:center;font-weight:500}
+  .rsp .pie td{border:1px solid #000;padding:.6mm 2mm;font-size:6pt;color:#111;font-weight:500}
+  .rsp .inv td{font-size:5.8pt;height:3.9mm;padding:0 1mm;font-weight:500}
+  .rsp .inv .lb{text-align:center;width:36%}
+  .rsp .inv .h{text-align:center;font-size:6.2pt;font-weight:700}
+  .rsp .inv .ck{border:1px solid #000;width:7%;text-align:center;font-weight:bold;font-size:7.2pt}
+  .rsp .inv .sp{width:3%}
+  .rsp .inv .ob{border:1px solid #000;font-size:5.8pt;text-align:left}
+  .rsp .ln td{font-size:6.4pt;height:4.4mm;vertical-align:bottom;font-weight:500}
+  .rsp .bx2{border:1px solid #000;height:4.4mm;text-align:center;font-weight:700;font-size:6.4pt}
+  .rsp .rule{min-height:28mm;font-size:6.6pt;line-height:4.6mm;font-weight:500;background:repeating-linear-gradient(transparent 0,transparent 4.5mm,#000 4.5mm,#000 4.6mm)}`;
+
+ return{css,body:`<div class="rsp"><div class="doc-pagina">${pag1}</div><div class="doc-pagina">${pag2}</div></div>`,nombre:`Responsiva_${r.folio||r.id_responsiva}`};
+}
+
+function imprimirResponsiva(){
+ if(!registroSeleccionado)return;
+ const{css,body,nombre}=construirImpresion(registroSeleccionado);
+ const f=document.createElement('iframe');
+ f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+ document.body.appendChild(f);
+ const d=f.contentWindow.document;d.open();
+ d.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${esc(nombre)}</title><style>${css}<\/style><\/head><body>${body}<\/body><\/html>`);d.close();
+ setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},700);
+}
+
+async function descargarPdfResponsiva(){
+  if(!registroSeleccionado)return;
+  if(!window.html2pdf){alert('No se cargó la librería de PDF. Usa Imprimir y elige "Guardar como PDF".');return}
+
+  const btn=document.getElementById('btnPdf');
+  const originalHTML=btn.innerHTML;
+  btn.disabled=true;
+  btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Generando PDF...';
+
+  const{css,body,nombre}=construirImpresion(registroSeleccionado);
+  const cont=document.createElement('div');
+  cont.style.cssText='position:absolute;top:0;left:-10000px;width:215.9mm;background:#fff;z-index:-1;';
+  cont.innerHTML=`<style>${css}</style>${body}`;
+  document.body.appendChild(cont);
+
+  try{
+    const imgs=cont.querySelectorAll('img');
+    await Promise.all(Array.from(imgs).map(img=>new Promise(res=>{
+      if(img.complete&&img.naturalWidth>0)return res();
+      img.onload=res;img.onerror=res;
+      setTimeout(res,4000);
+    })));
+    await new Promise(r=>setTimeout(r,400));
+
+    const target=cont.querySelector('.rsp');
+
+    await html2pdf().set({
+      margin:0,
+      filename:nombre+'.pdf',
+      image:{type:'jpeg',quality:.98},
+      html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false},
+      jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},
+      pagebreak:{mode:['css']}
+    }).from(target).save();
+  }catch(e){
+    console.error(e);
+    alert('No se pudo generar el PDF automáticamente. Se abrirá la impresión como alternativa (elige "Guardar como PDF").');
+    imprimirResponsiva();
+  }finally{
+    cont.remove();
+    btn.disabled=false;
+    btn.innerHTML=originalHTML;
+  }
+}
+
+window.addEventListener('DOMContentLoaded',()=>cargarHistorialResponsivas(false));
+</script>
+</body>
+</html>

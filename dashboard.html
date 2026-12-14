@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSP | Sistema de Gestión Vehícular </title>
+
+  <!-- Tipografía Corporativa y Dependencias -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+  <!-- Cabecera e Información de Usuario -->
+  <header>
+    <div class="marca">
+      <img class="logo-cabecera"
+        src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/000ca4cf81c69b57463c351742da4193"
+        alt="Logo GSP">
+      <div>
+        <div class="titulo-cabecera">GSP Global Services Providers</div>
+        <div class="subtitulo-cabecera">Administración Central &middot; Control de Flota</div>
+      </div>
+    </div>
+
+    <div class="caja-usuario">
+      <!-- Sistema de Notificaciones -->
+      <div class="contenedor-notificaciones">
+        <button class="boton-notificacion" id="btnNotifBell" onclick="toggleNotificaciones()"
+          title="Notificaciones del sistema">
+          <i class="fa-solid fa-bell"></i>
+          <span class="insignia-notificacion" id="notifBadge" style="display: none;">0</span>
+        </button>
+
+        <div class="desplegable-notificaciones" id="notifDropdown">
+          <div class="cabecera-notificaciones">
+            <span><i class="fa-solid fa-bell"></i> Avisos del Sistema</span>
+            <small style="cursor:pointer;" onclick="marcarLeidas()">Marcar leídas</small>
+          </div>
+          <div class="lista-notificaciones" id="notifListContainer">
+            <div class="elemento-notificacion"><span class="descripcion-notificacion">Sin avisos recientes.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="estado-usuario">
+        <i class="fa-solid fa-user-shield"></i>
+        <span id="userNameDisplay" style="font-size:.86rem;font-weight:600">Cargando...</span>
+        <span id="userRoleBadge" class="pastilla-rol"></span>
+      </div>
+      <button class="boton-salir" onclick="cerrarSesion()">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Salir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenedor General de la Aplicación -->
+  <div class="contenedor-app">
+    <!-- Menú Lateral -->
+    <aside class="barra-lateral" id="sidebar">
+      <div class="titulo-barra-lateral" id="btnToggleSidebar" onclick="toggleSidebar()"
+        title="Minimizar / Expandir menú">
+        <i class="fa-solid fa-bars-staggered"></i>
+        <span class="texto-titulo-sidebar">Menú de Control</span>
+      </div>
+
+      <nav class="navegacion-lateral">
+        <div class="tarjeta-boton-navegacion activo" id="mod-dashboard" onclick="cargarDashboardVista()"
+          title="Panel Principal">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Panel Principal</h4>
+            <p>Resumen ejecutivo y estado de la flota.</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-boton-navegacion" id="mod-licencias"
+          onclick="cargarModulo('administracion_de_licencias.html', 'mod-licencias')"
+          title="Administración de Licencias">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-id-card"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Administración de Licencias</h4>
+            <p>Control de personal y vigencia de licencias.</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-boton-navegacion" id="mod-mantenimiento"
+          onclick="cargarModulo('vehiculos_mantenimientos.html', 'mod-mantenimiento')"
+          title="Administración Vehicular y Mantenimientos">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Vehículos y Mantenimientos</h4>
+            <p>Estado legal, pólizas y control mecánico.</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-boton-navegacion" id="mod-bandeja"
+          onclick="cargarModulo('solicitudes_de_vehiculos.html', 'mod-bandeja')" title="Solicitudes de Vehículos">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-file-signature"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Solicitudes de Vehículos</h4>
+            <p>Bandeja de autorizaciones y asignaciones.</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-boton-navegacion" id="mod-responsivas"
+          onclick="cargarModulo('historial_responsivas.html', 'mod-responsivas')" title="Responsivas de Vehículos">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-file-contract"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Responsivas de Vehículos</h4>
+            <p>Historial de cartas responsivas firmadas.</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-boton-navegacion" id="mod-usuarios"
+          onclick="cargarModulo('añadir_usuarios.html', 'mod-usuarios')" title="Agregar Usuarios">
+          <div class="icono-boton-navegacion"><i class="fa-solid fa-user-plus"></i></div>
+          <div class="info-boton-navegacion">
+            <h4>Gestión de Usuarios</h4>
+            <p>Cuentas, contraseñas y privilegios de acceso.</p>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Contenedor de Vistas e Iframe -->
+    <main class="contenido-principal">
+      <!-- Dashboard -->
+      <div class="vista-contenido activo" id="dashboardView">
+        <div class="cristal banner-hero">
+          <div>
+            <h1 class="titulo-hero">Dashboard de Control Vehicular</h1>
+            <p class="subtitulo-hero" id="lastUpdate">Actualizando datos de la flota...</p>
+          </div>
+        </div>
+
+        <!-- Tarjetas KPI -->
+        <section class="cuadricula-kpi">
+          <div class="cristal kpi" onclick="abrirKpiModal('total')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-car"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiTotal">0</div>
+            <div class="kpi-etiqueta">Total de vehículos</div>
+          </div>
+
+          <div class="cristal kpi ok" onclick="abrirKpiModal('disp')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiDisp">0</div>
+            <div class="kpi-etiqueta">Disponibles</div>
+          </div>
+
+          <div class="cristal kpi" onclick="abrirKpiModal('uso')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-route"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiUso">0</div>
+            <div class="kpi-etiqueta">En ruta / en uso</div>
+          </div>
+
+          <div class="cristal kpi advertencia"
+            onclick="cargarModulo('vehiculos_mantenimientos.html', 'mod-mantenimiento')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiMant">0</div>
+            <div class="kpi-etiqueta">En mantenimiento</div>
+          </div>
+
+          <div class="cristal kpi advertencia" onclick="cargarModulo('solicitudes_de_vehiculos.html', 'mod-bandeja')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-file-signature"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiPend">0</div>
+            <div class="kpi-etiqueta">Solicitudes pendientes</div>
+          </div>
+
+          <div class="cristal kpi peligro" onclick="cargarModulo('administracion_de_licencias.html', 'mod-licencias')">
+            <div class="kpi-superior">
+              <div class="kpi-icono"><i class="fa-solid fa-id-card"></i></div>
+            </div>
+            <div class="kpi-valor" id="kpiLic">0</div>
+            <div class="kpi-etiqueta">Licencias por vencer</div>
+          </div>
+        </section>
+
+        <!-- Gráficas Estadísticas -->
+        <section class="cuadricula-graficas">
+          <div class="cristal panel grafica-cliqueable"
+            onclick="cargarModulo('vehiculos_mantenimientos.html', 'mod-mantenimiento')">
+            <h3><i class="fa-solid fa-chart-pie"></i> Estado de la Flota</h3>
+            <div class="envoltorio-dona">
+              <div class="dona" id="donut">
+                <div class="centro-dona"><strong id="donutTotal">0</strong><span>Unidades</span></div>
+              </div>
+              <div class="leyenda" id="legend"></div>
+            </div>
+          </div>
+
+          <div class="cristal panel grafica-cliqueable"
+            onclick="cargarModulo('solicitudes_de_vehiculos.html', 'mod-bandeja')">
+            <h3><i class="fa-solid fa-chart-simple"></i> Estado de las Solicitudes</h3>
+            <div class="barras" id="bars"></div>
+          </div>
+        </section>
+
+        <!-- Tablas de Datos del Sistema -->
+        <section class="cuadricula-listas">
+          <div class="cristal panel">
+            <h3><i class="fa-solid fa-inbox"></i> Solicitudes Pendientes</h3>
+            <div class="tabla-responsiva">
+              <table>
+                <thead>
+                  <tr>
+                    <th># ID</th>
+                    <th>Solicitante</th>
+                    <th>Proyecto</th>
+                    <th>Tipo</th>
+                  </tr>
+                </thead>
+                <tbody id="tbSol"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cristal panel">
+            <h3><i class="fa-solid fa-file-signature"></i> Responsivas Recientes</h3>
+            <div class="tabla-responsiva">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Conductor</th>
+                    <th>Vehículo</th>
+                    <th>Salida</th>
+                  </tr>
+                </thead>
+                <tbody id="tbResp"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cristal panel">
+            <h3><i class="fa-solid fa-id-card"></i> Licencias por Vencer</h3>
+            <div class="tabla-responsiva">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Conductor</th>
+                    <th>Tipo</th>
+                    <th>Vence</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbLic"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cristal panel">
+            <h3><i class="fa-solid fa-screwdriver-wrench"></i> Próximos Mantenimientos</h3>
+            <div class="tabla-responsiva">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Placa</th>
+                    <th>Servicio</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbMant"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Iframe para Módulos Externos -->
+      <iframe id="moduleIframe" src=""></iframe>
+    </main>
+  </div>
+
+  <!-- Modal Flotante de KPIs -->
+  <div id="kpiModal" class="superposicion-modal">
+    <div class="contenido-modal">
+      <div class="cabecera-modal">
+        <h3 id="kpiModalTitle"></h3>
+        <button class="cierre-modal" onclick="cerrarKpiModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cuerpo-modal" id="kpiModalBody"></div>
+    </div>
+  </div>
+
+  <footer>&copy; 2026 GSP Global Services Providers S.A. de C.V. &middot; Control de Flota Vehicular</footer>
+  <script src="dashboard.js"></script>
+</body>
+
+</html>
